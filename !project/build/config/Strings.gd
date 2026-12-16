@@ -8,15 +8,18 @@
 class_name Literals
 extends Node
 
+#Globals script for enum values; the Globals autoload is not a constant expression since Godot 4.8
+const GlobalsScript: GDScript = preload("res://!project/build/config/globals.gd")
+
 #hint under the button explaining the menu option the ballot card has ticked
 const MAIN_MENU_DESCRIPTIONS: Dictionary[Globals.MainMenu, String] = {
-	Globals.MainMenu.Leaderboard: """КЛИКНИ НА ДУГМЕ
+	GlobalsScript.MainMenu.Leaderboard: """КЛИКНИ НА ДУГМЕ
 ДА ПОГЛЕДАШ РАНГ ЛИСТУ""",
-	Globals.MainMenu.Difficulty: """КЛИКНИ НА СЕЛЕКТОР
+	GlobalsScript.MainMenu.Difficulty: """КЛИКНИ НА СЕЛЕКТОР
 ДА ОДАБЕРЕШ НИВО ТЕЖИНЕ""",
-	Globals.MainMenu.Starting: """ПРОТРЕСИ ТЕЛЕФОН
+	GlobalsScript.MainMenu.Starting: """ПРОТРЕСИ ТЕЛЕФОН
 ИЛИ КЛИКНИ ДУГМЕ 3 ПУТА""",
-	Globals.MainMenu.Controls: """КЛИКНИ НА СЕЛЕКТОР
+	GlobalsScript.MainMenu.Controls: """КЛИКНИ НА СЕЛЕКТОР
 ДА ОДАБЕРЕШ КОНТРОЛЕ""",
 }
 
@@ -40,8 +43,8 @@ const DIFFICULTY_DESCRIPTIONS: Dictionary[GameDescriptor.Difficulty, String] = {
 
 #MenuOptionButton text for each controls choice while the controls row is ticked
 const CONTROLLER_DESCRIPTIONS: Dictionary[Globals.ControllerType, String] = {
-	Globals.ControllerType.Classic: "КЛАСИЧНЕ",
-	Globals.ControllerType.Screen: "ЕКРАНСКЕ",
+	GlobalsScript.ControllerType.Classic: "КЛАСИЧНЕ",
+	GlobalsScript.ControllerType.Screen: "ЕКРАНСКЕ",
 }
 
 #leaderboard screen board status, latin like the game summary before it
@@ -58,9 +61,9 @@ const BOARD_BACK: String = "NAZAD"
 const BOARD_REWARDS: String = "NAGRADE"
 #leaderboard tab caption for each score board
 const BOARD_TAB_CAPTIONS: Dictionary[Globals.ScoreBoard, String] = {
-	Globals.ScoreBoard.Daily: "DNEVNA",
-	Globals.ScoreBoard.Weekly: "NEDELJNA",
-	Globals.ScoreBoard.Total: "UKUPNA",
+	GlobalsScript.ScoreBoard.Daily: "DNEVNA",
+	GlobalsScript.ScoreBoard.Weekly: "NEDELJNA",
+	GlobalsScript.ScoreBoard.Total: "UKUPNA",
 }
 #leaderboard rank chip and row rank, filled with the rank
 const BOARD_RANK_CAPTION: String = "%d."
@@ -68,9 +71,9 @@ const BOARD_RANK_CAPTION: String = "%d."
 const BOARD_BELOW_TOP_CAPTION: String = "> %d"
 #leaderboard chip when the player has no score in the period, for each score board
 const BOARD_NO_RESULT_CAPTIONS: Dictionary[Globals.ScoreBoard, String] = {
-	Globals.ScoreBoard.Daily: "NEMAŠ REZULTAT ZA OVAJ DAN",
-	Globals.ScoreBoard.Weekly: "NEMAŠ REZULTAT ZA OVU NEDELJU",
-	Globals.ScoreBoard.Total: "NEMAŠ REZULTAT",
+	GlobalsScript.ScoreBoard.Daily: "NEMAŠ REZULTAT ZA OVAJ DAN",
+	GlobalsScript.ScoreBoard.Weekly: "NEMAŠ REZULTAT ZA OVU NEDELJU",
+	GlobalsScript.ScoreBoard.Total: "NEMAŠ REZULTAT",
 }
 #leaderboard gap row between the best scores and the player's own lower row
 const BOARD_GAP_CAPTION: String = "···"
