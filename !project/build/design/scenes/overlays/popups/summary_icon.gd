@@ -31,6 +31,11 @@ const BOX_SIZES: Dictionary[Shape, float] = {
 	set(value):
 		stroke_width = value
 		queue_redraw()
+#px added to the stroke, making up for the edge softening Godot 4.7 removed
+@export var extra_stroke_width: float = 1.0:
+	set(value):
+		extra_stroke_width = value
+		queue_redraw()
 #turns the drawing around the centre; containers reset the control's own rotation on layout
 @export var turn_degrees: float = 0.0:
 	set(value):
@@ -40,7 +45,7 @@ const BOX_SIZES: Dictionary[Shape, float] = {
 func _draw() -> void:
 	var box_scale: float = minf(size.x, size.y) / BOX_SIZES[shape]
 	var origin: Vector2 = (size - Vector2.ONE * BOX_SIZES[shape] * box_scale) / 2.0
-	var width: float = stroke_width * box_scale
+	var width: float = stroke_width * box_scale + extra_stroke_width
 	draw_set_transform(size / 2.0, deg_to_rad(turn_degrees))
 	for stroke: Array in STROKES[shape]:
 		var points: PackedVector2Array = PackedVector2Array()

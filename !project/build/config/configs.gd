@@ -151,6 +151,8 @@ var AnswerLock: Dictionary[String, Variant] = {
 	"padlock_opacity": 0.75,
 	#px height of the padlock
 	"padlock_height": 40.0,
+	#px added to the padlock shackle stroke, making up for the edge softening Godot 4.7 removed
+	"padlock_shackle_extra_width": 1.0,
 	#px from the answer's right edge to the padlock centre
 	"padlock_right_offset": 28.0,
 	#s the padlock shackle takes to spring open on unlock

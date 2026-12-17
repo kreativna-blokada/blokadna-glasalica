@@ -147,7 +147,7 @@ func _draw_answer_lock() -> void:
 
 	var shackle_radius: float = padlock_height * 0.25
 	var shackle_leg: float = padlock_height * 0.12
-	var shackle_width: float = padlock_height * 0.1
+	var shackle_width: float = padlock_height * 0.1 + Configs.AnswerLock["padlock_shackle_extra_width"]
 	var shackle_center: Vector2 = Vector2(padlock_center.x, body_top - shackle_leg - _shackle_lift * padlock_height * 0.2)
 	_lock_overlay.draw_arc(shackle_center, shackle_radius, PI, TAU, 16, padlock_color, shackle_width, true)
 	for leg_side in [-1.0, 1.0]:
