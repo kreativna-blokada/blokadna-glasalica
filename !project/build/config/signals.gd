@@ -40,6 +40,10 @@ signal user_saved(saved_username: String)
 @warning_ignore("unused_signal")
 signal user_refused(refuse_reason: Globals.NameRefuse)
 
+#emitted when ScreenManager has made a scene the current one
+@warning_ignore("unused_signal")
+signal scene_switched(switched_scene: Node)
+
 #emitted when menu is selected; the action is not defined yet
 @warning_ignore("unused_signal")
 signal menu_option_selected(menu_option: Globals.MainMenu)

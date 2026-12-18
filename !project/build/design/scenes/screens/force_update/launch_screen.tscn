@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c4u7xq2pd8ken"]
+
+[ext_resource type="Texture2D" uid="uid://o1dytdvwh81c" path="res://!project/assets/stores/launch_screen_3x.png" id="1_launch_screen"]
+
+[node name="LaunchScreen" type="CanvasLayer" unique_id=1630518842]
+process_mode = 3
+layer = 128
+
+[node name="Background" type="ColorRect" parent="." unique_id=1172093516]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LaunchImage" type="TextureRect" parent="." unique_id=2043358170]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_launch_screen")
+expand_mode = 1
+stretch_mode = 6

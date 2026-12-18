@@ -72,6 +72,10 @@ func _ready() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
+#returns the database endpoint this build uses, without a trailing slash, or an empty string
+func get_database_endpoint() -> String:
+	return _database_endpoint
+
 #checks whether a database endpoint is configured for this build
 func is_enabled() -> bool:
 	return not _database_endpoint.is_empty()

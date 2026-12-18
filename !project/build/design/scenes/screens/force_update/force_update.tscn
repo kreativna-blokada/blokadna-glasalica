@@ -1,0 +1,224 @@
+[gd_scene format=3 uid="uid://bmcxlbvglfr06"]
+
+[ext_resource type="Script" uid="uid://b7w8lmvr4bcub" path="res://!project/build/design/scenes/screens/force_update/force_update.gd" id="1_force_update"]
+[ext_resource type="Script" uid="uid://ccfewk3ofj2cy" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="2_pixel_box"]
+[ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="3_sans"]
+[ext_resource type="FontFile" uid="uid://w8p5mlgowyma" path="res://!project/art/UI/DejaVuLGCSansMono.ttf" id="4_mono"]
+[ext_resource type="Texture2D" uid="uid://cbajvjv08cmqv" path="res://!project/art/UI/leaderboard/arrow_continue.svg" id="5_arrow"]
+[ext_resource type="Texture2D" uid="uid://o1dytdvwh81c" path="res://!project/assets/stores/launch_screen_3x.png" id="6_launch_screen"]
+
+[sub_resource type="StyleBox" id="StyleBox_panel"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+script = ExtResource("2_pixel_box")
+bg_color = Color(0.968627, 0.941176, 0.87451, 1)
+border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+border_width = 8
+shadow_color = Color(0.117647, 0.121569, 0.137255, 1)
+shadow_offset = Vector2(10, 10)
+inset_color = Color(0.847059, 0.803922, 0.690196, 1)
+inset_width = 8
+
+[sub_resource type="StyleBox" id="StyleBox_plaque"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = 48.0
+content_margin_top = 45.0
+content_margin_right = 48.0
+content_margin_bottom = 50.0
+script = ExtResource("2_pixel_box")
+bg_color = Color(0.913725, 0.85098, 0.65098, 1)
+border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+border_width = 8
+border_sides = 8
+inset_color = Color(0.839216, 0.74902, 0.486275, 1)
+inset_width = 8
+inset_sides = 8
+
+[sub_resource type="FontVariation" id="FontVariation_wide"]
+base_font = ExtResource("3_sans")
+spacing_glyph = 3
+
+[sub_resource type="StyleBox" id="StyleBox_update"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("2_pixel_box")
+bg_color = Color(0.839216, 0.74902, 0.486275, 1)
+border_color = Color(0.745098, 0.584314, 0.172549, 1)
+border_width = 8
+dashed = true
+shadow_color = Color(0.847059, 0.803922, 0.690196, 1)
+shadow_offset = Vector2(9, 9)
+
+[sub_resource type="StyleBox" id="StyleBox_update_pressed"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("2_pixel_box")
+bg_color = Color(0.862745, 0.776471, 0.533333, 1)
+border_color = Color(0.745098, 0.584314, 0.172549, 1)
+border_width = 8
+dashed = true
+shadow_color = Color(0.847059, 0.803922, 0.690196, 1)
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="StyleBox" id="StyleBox_update_hover"]
+resource_local_to_scene = false
+resource_name = ""
+content_margin_left = -1.0
+content_margin_top = -1.0
+content_margin_right = -1.0
+content_margin_bottom = -1.0
+script = ExtResource("2_pixel_box")
+bg_color = Color(0.862745, 0.776471, 0.533333, 1)
+border_color = Color(0.745098, 0.584314, 0.172549, 1)
+border_width = 8
+dashed = true
+shadow_color = Color(0.847059, 0.803922, 0.690196, 1)
+shadow_offset = Vector2(9, 9)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="ForceUpdate" type="Control" unique_id=836511571]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_force_update")
+portrait_title_text = "НОВА ТУРА,
+НОВА АВАНТУРА!"
+portrait_message_text = "ПОВЕДЕНИ СТУДЕНТИМА
+СМО АЖУРИРАЛИ ВЛАСТ.
+САДА КЛИКОМ АЖУРИРАМО
+И ОВУ АПЛИКАЦИЈУ."
+portrait_update_text = "АЖУРИРАЊЕ
+АПЛИКАЦИЈЕ"
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1899553087]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LaunchImage" type="TextureRect" parent="." unique_id=1468203957]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_launch_screen")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1151159863]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1290, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -645.0
+offset_right = 645.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Layout" type="VBoxContainer" parent="Panel" unique_id=260172395]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TitlePlaque" type="PanelContainer" parent="Panel/Layout" unique_id=1406718251]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_plaque")
+
+[node name="TitleLabel" type="Label" parent="Panel/Layout/TitlePlaque" unique_id=1153273632]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_shadow_color = Color(0.839216, 0.74902, 0.486275, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/shadow_outline_size = 0
+theme_override_fonts/font = SubResource("FontVariation_wide")
+theme_override_font_sizes/font_size = 60
+text = "НОВА ТУРА, НОВА АВАНТУРА!"
+horizontal_alignment = 1
+
+[node name="Body" type="MarginContainer" parent="Panel/Layout" unique_id=471925310]
+layout_mode = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 60
+
+[node name="Content" type="VBoxContainer" parent="Panel/Layout/Body" unique_id=1592607124]
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="MessageLabel" type="Label" parent="Panel/Layout/Body/Content" unique_id=518785234]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_fonts/font = ExtResource("4_mono")
+theme_override_font_sizes/font_size = 42
+text = "ПОВЕДЕНИ СТУДЕНТИМА СМО АЖУРИРАЛИ ВЛАСТ.
+САДА КЛИКОМ АЖУРИРАМО И ОВУ АПЛИКАЦИЈУ."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="UpdateButton" type="Button" parent="Panel/Layout/Body/Content" unique_id=1891754833]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 126)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_update")
+theme_override_styles/pressed = SubResource("StyleBox_update_pressed")
+theme_override_styles/hover = SubResource("StyleBox_update_hover")
+theme_override_styles/hover_pressed = SubResource("StyleBox_update_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="UpdateContent" type="HBoxContainer" parent="Panel/Layout/Body/Content/UpdateButton" unique_id=1739046615]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="UpdateLabel" type="Label" parent="Panel/Layout/Body/Content/UpdateButton/UpdateContent" unique_id=1286402577]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_fonts/font = SubResource("FontVariation_wide")
+theme_override_font_sizes/font_size = 51
+text = "АЖУРИРАЊЕ АПЛИКАЦИЈЕ"
+horizontal_alignment = 1
+
+[node name="UpdateArrow" type="TextureRect" parent="Panel/Layout/Body/Content/UpdateButton/UpdateContent" unique_id=2017384529]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_arrow")
+stretch_mode = 3

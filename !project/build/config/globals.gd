@@ -19,7 +19,8 @@ enum Scene {
 	Info,
 	Playround,
 	Leaderboard,
-	NameEntry
+	NameEntry,
+	ForceUpdate
 }
 
 var Scenes: Dictionary[Variant, Variant] = {
@@ -49,6 +50,9 @@ var Scenes: Dictionary[Variant, Variant] = {
 	},
 	Scene.NameEntry: {
 		"path": "res://!project/build/design/scenes/screens/leaderboard/name_entry.tscn"
+	},
+	Scene.ForceUpdate: {
+		"path": "res://!project/build/design/scenes/screens/force_update/force_update.tscn"
 	}
 }
 

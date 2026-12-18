@@ -30,6 +30,9 @@
         }
       }
     },
+    "app": {
+      ".read": true
+    },
     "usernames": {
       "$username_key": {
         ".write": "!data.exists() || data.val() === newData.val() || (!newData.exists() && newData.parent().parent().child('scores').child(data.val()).child('username').exists() && newData.parent().parent().child('scores').child(data.val()).child('username').val().toLowerCase() !== $username_key)",

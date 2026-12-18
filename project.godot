@@ -30,6 +30,7 @@ GameManager="*uid://bjfmu6oaoxk6g"
 DialogueRepository="*res://!project/build/design/game_setup/dialogue_repository.gd"
 LeaderboardManager="*res://!project/build/design/scenes/screens/leaderboard/leaderboard_manager.gd"
 SoundManager="*res://!project/build/design/audio/sound_manager.gd"
+UpdateManager="*res://!project/build/design/scenes/screens/force_update/update_manager.gd"
 
 [dialogues]
 
@@ -41,6 +42,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_height"
+window/handheld/orientation=6
 
 [editor_plugins]
 

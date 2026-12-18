@@ -48,6 +48,7 @@ func _deferred_goto_scene(path, is_switch_transient: bool):
 
 	# Optionally, to make it compatible with the SceneTree.change_scene() API.
 	get_tree().set_current_scene(current_scene)
+	Signals.scene_switched.emit(current_scene)
 
 #hides the scene and stops its processing, input, tweens, animations and sound, or brings them all back
 func _set_scene_suspended(target_scene: Node, is_suspended: bool) -> void:
