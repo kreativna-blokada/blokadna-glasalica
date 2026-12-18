@@ -372,6 +372,13 @@ Preset names must stay `Android`, `iOS` and `Web`. Each preset:
 | iOS preset      | `application/short_version` | same as `version/name`   |
 | `project.godot` | `config/version`            | same as `version/name`   |
 
+The force update check reads `config/version` from `project.godot`, so it
+must match the store versions above. If it stays lower, an up-to-date build is
+blocked. To force players onto a release once it is live on both stores, set
+`app/minimum_version` (a string, e.g. `"1.2.2"`) to that version in the
+Realtime Database of both Firebase projects. Never set it higher than the
+newest version available in either store.
+
 #### `export_credentials.cfg`
 
 ```ini

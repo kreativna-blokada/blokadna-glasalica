@@ -275,6 +275,17 @@ var Leaderboard: Dictionary[String, Variant] = {
 	"day_utc_offset": 1,
 }
 
+var ForceUpdate: Dictionary[String, Variant] = {
+	#s before the minimum version request gives up and the game goes on
+	"request_timeout": 10.0,
+	#s the start screen stays covered by the launch screen while waiting for the minimum version; later answers still replace it
+	"launch_screen_wait": 1.0,
+	#store page the update button opens on Android
+	"android_store_url": "https://play.google.com/store/apps/details?id=org.itblokada.glasalica",
+	#store page the update button opens on iOS
+	"ios_store_url": "https://apps.apple.com/app/id6817350823",
+}
+
 var IdReveal: Dictionary[String, Variant] = {
 	#letters per second the player id unveils at, same as the dialogue unveilSpeed
 	"unveil_speed": 30.0,
