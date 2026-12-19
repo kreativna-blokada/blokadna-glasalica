@@ -14,7 +14,20 @@ const ART_MANIFEST: String = PACK_DIRECTORY + "art_manifest.json"
 
 #packs the textures given on the command line and exits, with 1 if anything is wrong
 func _initialize() -> void:
+	if not _is_previous_manifest_valid():
+		printerr("%s is not a valid manifest, restore it from git" % ART_MANIFEST)
+		quit(1)
+		return
+
 	quit(0 if _pack_textures(_collect_texture_paths()) else 1)
+
+#checks that the manifest of the previous pack lists its textures; without a previous pack there is nothing to check
+func _is_previous_manifest_valid() -> bool:
+	if not FileAccess.file_exists(ART_MANIFEST):
+		return true
+
+	var previous_manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(ART_MANIFEST))
+	return previous_manifest is Dictionary and previous_manifest.get("textures") is Array
 
 #returns the textures of the previous pack plus the given ones, as players may have skipped the previous update
 func _collect_texture_paths() -> PackedStringArray:
