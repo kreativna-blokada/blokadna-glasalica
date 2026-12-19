@@ -316,6 +316,7 @@ func _receive_pack(pack_url: String, partial_file: FileAccess, pack_bytes: int) 
 	var is_body_checked: bool = false
 	var stalled_seconds: float = 0.0
 	while partial_file.get_position() < pack_bytes and stalled_seconds < Configs.ArtUpdate["pack_stall_timeout"]:
+		@warning_ignore("integer_division")
 		Signals.art_update_progressed.emit(partial_file.get_position() * 100 / pack_bytes)
 		await get_tree().process_frame
 		stalled_seconds += minf(get_process_delta_time(), STALL_FRAME_LIMIT)
