@@ -1,7 +1,7 @@
 ##
 # Copyright (C) 2026 Blokadna Igra (kreativna.blokada@proton.me)
 ##
-#description     : Team names and web version box slice glitching and vanishing, then slogan letters as pixel points flying into the throne shape
+#description     : Team names and start notice box slice glitching and vanishing, then slogan letters as pixel points flying into the throne shape
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
@@ -17,7 +17,7 @@ const _LETTER_REDNESS: float = 0.25
 
 #throne pixels row by row, as 0..1 shares of the throne texture size
 var _throne_shares: PackedVector2Array
-#pixel point start, its slogan, team or web version letter pixel, in Thrones space; slogan points come first
+#pixel point start, its slogan, team or start notice letter pixel, in Thrones space; slogan points come first
 var _letter_positions: PackedVector2Array
 #pixel point colours, the letter pixel colours
 var _letter_colours: PackedColorArray
@@ -27,13 +27,13 @@ var _slogan_point_count: int = 0
 var _throne_positions: PackedVector2Array
 #s after the flight phase start the slogan pixel point begins to fly
 var _flight_delays: PackedFloat32Array
-#area of the team names and the web version box, its rows shift sideways in slices
+#area of the team names and the start notice box, its rows shift sideways in slices
 var _slice_glitch_area: Rect2
 #px each slice is shifted sideways by in the current glitch step
 var _slice_shifts: PackedFloat32Array
 #slice glitch step the slice shifts were rolled for
 var _slice_glitch_step: int = -1
-#team and web version pixel points still show, they vanish once the slice glitch ends
+#team and start notice pixel points still show, they vanish once the slice glitch ends
 var _are_slice_glitch_points_shown: bool = false
 #s since the crumble started
 var _crumble_time: float = 0.0
@@ -54,7 +54,7 @@ func _ready() -> void:
 	set_process(false)
 	_sample_throne_shares()
 
-#slice glitches the team and web version points and then makes them vanish, flies the slogan points into the throne after that, restores the start screen once the complete throne has stood for the restore delay
+#slice glitches the team and start notice points and then makes them vanish, flies the slogan points into the throne after that, restores the start screen once the complete throne has stood for the restore delay
 func _process(delta: float) -> void:
 	if _is_throne_complete:
 		_throne_stand_time += delta
@@ -91,8 +91,8 @@ func _gui_input(event: InputEvent) -> void:
 	_restore()
 	accept_event()
 
-#turns the slogan, team and shown web version letter pixels on screen into pixel points of the same colour; over the crumble duration the team names and web version box slice glitch and vanish, then the slogan crumbles into the throne set in the team area
-func crumble(team_label: Control, slogan_label: Control, web_version_box: Control, crumble_duration: float) -> void:
+#turns the slogan, team and shown start notice letter pixels on screen into pixel points of the same colour; over the crumble duration the team names and start notice box slice glitch and vanish, then the slogan crumbles into the throne set in the team area
+func crumble(team_label: Control, slogan_label: Control, start_notice_box: Control, crumble_duration: float) -> void:
 	var team_area: Rect2 = _get_team_area(team_label)
 	var slogan_area: Rect2 = get_global_transform().affine_inverse() * slogan_label.get_global_rect()
 	_letter_positions.clear()
@@ -101,10 +101,10 @@ func crumble(team_label: Control, slogan_label: Control, web_version_box: Contro
 	_slogan_point_count = _letter_positions.size()
 	_sample_letters(team_area, Configs.Thrones["point_spacing"])
 	_slice_glitch_area = team_area
-	if web_version_box.visible:
-		var web_version_area: Rect2 = get_global_transform().affine_inverse() * web_version_box.get_global_rect()
-		_sample_letters(web_version_area, Configs.Thrones["point_spacing"])
-		_slice_glitch_area = _slice_glitch_area.merge(web_version_area)
+	if start_notice_box.visible:
+		var start_notice_area: Rect2 = get_global_transform().affine_inverse() * start_notice_box.get_global_rect()
+		_sample_letters(start_notice_area, Configs.Thrones["point_spacing"])
+		_slice_glitch_area = _slice_glitch_area.merge(start_notice_area)
 	_fit_throne_positions(team_area)
 
 	var flight_duration: float = (1.0 - Configs.Thrones["slice_glitch_share"]) * crumble_duration
@@ -204,7 +204,7 @@ func _roll_slice_shifts() -> void:
 	for slice_index: int in _slice_shifts.size():
 		_slice_shifts[slice_index] = randf_range(-slice_shift, slice_shift) if randf() < 0.5 else 0.0
 
-#team or web version pixel point position now: its letter pixel shifted sideways with its slice
+#team or start notice pixel point position now: its letter pixel shifted sideways with its slice
 func _get_slice_glitch_position(point_index: int) -> Vector2:
 	var slice_index: int = int((_letter_positions[point_index].y - _slice_glitch_area.position.y) / Configs.Thrones["slice_height"])
 	return _letter_positions[point_index] + Vector2(_slice_shifts[clampi(slice_index, 0, _slice_shifts.size() - 1)], 0.0)

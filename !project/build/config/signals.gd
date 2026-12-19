@@ -48,6 +48,10 @@ signal art_update_progressed(downloaded_percent: int)
 @warning_ignore("unused_signal")
 signal art_update_finished(update_result: Globals.ArtUpdate)
 
+#emitted when a newly downloaded start notice and its url replace the ones in use
+@warning_ignore("unused_signal")
+signal start_notice_changed
+
 #emitted when ScreenManager has made a scene the current one
 @warning_ignore("unused_signal")
 signal scene_switched(switched_scene: Node)
