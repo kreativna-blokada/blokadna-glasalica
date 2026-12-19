@@ -49,6 +49,22 @@ corner_radius_top_right = 36
 corner_radius_bottom_right = 36
 corner_radius_bottom_left = 36
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_update"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.49411765, 0, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_counter_fill"]
 shader = ExtResource("14_filler")
 shader_parameter/fill_edge = 0.0
@@ -1125,6 +1141,30 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 44
 text = "https://kreativna-blokada.itch.io/glasalica"
 uri = "https://kreativna-blokada.itch.io/glasalica"
+
+[node name="ArtUpdateButton" type="Button" parent="." unique_id=1530624423 groups=["art_update_button"]]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.3
+anchor_right = 0.3
+offset_left = -260.0
+offset_top = 24.0
+offset_right = 260.0
+offset_bottom = 88.0
+grow_horizontal = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.496, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0.496, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0.496, 0, 0, 1)
+theme_override_colors/font_disabled_color = Color(0.496, 0, 0, 0.6)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_art_update")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_art_update")
+theme_override_styles/hover = SubResource("StyleBoxFlat_art_update")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_art_update")
+text = "АЖУРИРАЈ ГРАФИКУ"
 
 [node name="MusicController" type="TextureButton" parent="." unique_id=1530624421]
 unique_name_in_owner = true

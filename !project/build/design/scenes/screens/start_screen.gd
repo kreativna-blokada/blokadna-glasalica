@@ -131,6 +131,7 @@ var _jump_sound_fading_animation: Tween
 @onready var id_label: Label = %IdLabel
 @onready var id_reveal_button: Button = %IdRevealButton
 @onready var web_version_box: VBoxContainer = %WebVersionBox
+@onready var art_update_button: Button = %ArtUpdateButton
 @onready var music_controller: TextureButton = %MusicController
 @onready var zoom_controller: TextureButton = %ZoomController
 @onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterIT, $TeamLabel/ITglouriousBasterds/LetterB]
@@ -154,6 +155,10 @@ func _ready() -> void:
 	id_label.text = Literals.ID_WORD
 	#the web build is the version the box points to, so it has nothing to point to there
 	web_version_box.visible = not OS.has_feature("web")
+	#the web build gets new art when it is republished
+	art_update_button.visible = not OS.has_feature("web")
+	if ArtManager.is_updating(): _show_art_updating()
+	elif ArtManager.is_art_offered(): _show_art_offer()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
@@ -167,6 +172,9 @@ func _ready() -> void:
 	right_arrow.gui_input.connect(_on_arrow_input)
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
+	Signals.art_update_progressed.connect(_on_art_update_progressed)
+	Signals.art_update_finished.connect(_on_art_update_finished)
+	art_update_button.pressed.connect(_on_art_update_button_pressed)
 
 	#the button shows whether sound was switched off before the menu loaded
 	music_controller.set_pressed_no_signal(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
@@ -306,6 +314,23 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 #signal MusicController.toggled => mutes every sound in the game while pressed, unmutes it when released
 func _on_music_controller_switched(is_sound_off: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), is_sound_off)
+
+#signal ArtUpdateButton.pressed => looks for newer art, or downloads it once its size is shown; the button stays disabled until it is done
+func _on_art_update_button_pressed() -> void:
+	_show_art_updating()
+	ArtManager.update_art()
+
+#signal Signals.art_update_progressed => shows on the button how much of the art is downloaded
+func _on_art_update_progressed(downloaded_percent: int) -> void:
+	art_update_button.text = Literals.ART_PROGRESS_CAPTION % downloaded_percent
+
+#signal Signals.art_update_finished => shows on the button how the art update ended, or the offered art, and lets it be tapped again
+func _on_art_update_finished(update_result: Globals.ArtUpdate) -> void:
+	art_update_button.disabled = false
+	if update_result == Globals.ArtUpdate.Offered:
+		_show_art_offer()
+	else:
+		art_update_button.text = Literals.ART_UPDATE_CAPTIONS[update_result]
 
 #signal IdLabel.gui_input => a tap on the ИНДЕКС word switches the player id the same as IdRevealButton; touch only, mouse clicks arrive as emulated touch
 func _on_id_label_input(event: InputEvent) -> void:
@@ -632,8 +657,19 @@ func _finish_start_sequence() -> void:
 	init_line_tween.tween_callback(init_line_label.hide)
 	init_line_tween.tween_callback(follow_students_label.show)
 
-#start sequence is under way, difficulty can no longer be picked
+#shows on the button that the art update is under way
+func _show_art_updating() -> void:
+	art_update_button.disabled = true
+	art_update_button.text = Literals.ART_UPDATING_CAPTION
+
+#shows on the button how many megabytes the newer art takes, the next tap downloads it
+func _show_art_offer() -> void:
+	var offered_megabytes: float = maxf(ArtManager.get_offered_bytes() / 1000000.0, 0.1)
+	art_update_button.text = Literals.ART_OFFER_CAPTION % ("%.1f" % offered_megabytes).replace(".", ",")
+
+#start sequence is under way, difficulty and the art update can no longer be picked
 func _hide_start_screen_choices() -> void:
+	art_update_button.hide()
 	left_arrow.hide()
 	right_arrow.hide()
 

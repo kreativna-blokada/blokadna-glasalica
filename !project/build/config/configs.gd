@@ -286,6 +286,15 @@ var ForceUpdate: Dictionary[String, Variant] = {
 	"ios_store_url": "https://apps.apple.com/app/id6817350823",
 }
 
+var ArtUpdate: Dictionary[String, Variant] = {
+	#s without new data before the request for the newest art version gives up
+	"manifest_stall_timeout": 10.0,
+	#s without new data before the art pack download gives up; a slow download that keeps going is never cut off
+	"pack_stall_timeout": 20.0,
+	#s the result stays over the screen when the start screen button is not in sight
+	"notice_duration": 3.0,
+}
+
 var IdReveal: Dictionary[String, Variant] = {
 	#letters per second the player id unveils at, same as the dialogue unveilSpeed
 	"unveil_speed": 30.0,
