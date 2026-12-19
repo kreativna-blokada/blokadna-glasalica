@@ -162,7 +162,7 @@ func _ready() -> void:
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
-	if GameManager.is_returning_home(): _rest_card_on_leaderboard()
+	if GameManager.is_returning_home(): _rest_card_on_choice(Globals.MainMenu.Leaderboard)
 	_switch_art_update_view()
 	_switch_art_update_label()
 
@@ -497,12 +497,13 @@ func _on_jump_sound_finished() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
-#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music and the zoom button only while the art update button is hidden
+#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music and the zoom button only while the art update button is hidden; without the box no row can be picked, so the starting one is chosen
 func _switch_art_update_view() -> void:
 	var is_menu_shown: bool = not art_update_button.visible
 	ballot_box_selection.visible = is_menu_shown
 	music_controller.visible = is_menu_shown
 	zoom_controller.visible = is_menu_shown
+	if not is_menu_shown and _menu_choice != Globals.MainMenu.Starting: _rest_card_on_choice(Globals.MainMenu.Starting)
 
 #signals ArtUpdateButton.pressed and visibility_changed => shows the updating caption under the art update button while the art updates; the art update button takes no taps exactly that long
 func _switch_art_update_label() -> void:
@@ -555,14 +556,14 @@ func _snap_card_toward_starting() -> void:
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_card_snapping_animation.tween_callback(func() -> void: _card_pointer_distance = ballot.position.y - _card_pointer_position)
 
-#stops the vote and leaves the card still where dragging it ticks the leaderboard row, chosen without the select sound
-func _rest_card_on_leaderboard() -> void:
+#stops the vote and leaves the card still where dragging it ticks the menu option's row, chosen without the select sound
+func _rest_card_on_choice(menu_option: Globals.MainMenu) -> void:
 	vote_animation.pause()
-	var ballot_height: float = _find_choice_height(Globals.MainMenu.Leaderboard)
+	var ballot_height: float = _find_choice_height(menu_option)
 	_seek_vote_animation(_find_row_moment(ballot_height))
 	ballot.position = _find_ballot_position(_find_ballot_moment(ballot_height))
-	_menu_choice = Globals.MainMenu.Leaderboard
-	_on_menu_option_selected(Globals.MainMenu.Leaderboard)
+	_menu_choice = menu_option
+	_on_menu_option_selected(menu_option)
 
 #ballot height in the middle of the slot depth share that ticks the menu option's row when dragging
 func _find_choice_height(menu_option: Globals.MainMenu) -> float:

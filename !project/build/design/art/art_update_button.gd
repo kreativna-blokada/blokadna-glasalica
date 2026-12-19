@@ -48,6 +48,7 @@ func _ready() -> void:
 	pressed.connect(_on_pressed)
 	Signals.art_update_progressed.connect(_on_art_update_progressed)
 	Signals.art_update_finished.connect(_on_art_update_finished)
+	Signals.scene_switched.connect(_on_scene_switched)
 	if ArtManager.is_updating(): _start_assembly()
 	if not is_testing: ArtManager.check_art_silently()
 
@@ -72,6 +73,10 @@ func _process(delta: float) -> void:
 #only the circle takes taps, not the corners around it
 func _has_point(point: Vector2) -> bool:
 	return point.distance_to(size * 0.5) <= minf(size.x, size.y) * 0.5
+
+#signal Signals.scene_switched => shows the 3 if newer art was found before the player came back to a kept start screen, which does not run _ready again
+func _on_scene_switched(switched_scene: Node) -> void:
+	if switched_scene == owner and ArtManager.is_art_offered(): show()
 
 #signal pressed => looks for newer art and downloads it
 func _on_pressed() -> void:
