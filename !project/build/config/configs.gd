@@ -51,8 +51,10 @@ var Shake: Dictionary[String, Variant] = {
 }
 
 var HandHint: Dictionary[String, Variant] = {
-	#game starts (1 = the first game) on which the pointing hand shows how to move the ballot, never after the last one
-	"play_numbers": [1, 2, 5, 8, 12, 16, 20, 25],
+	#game starts (1 = the first game) on which the pointing hand and the intro popup show, then every last number of games (10, 15, 20...)
+	"play_numbers": [1, 2, 3, 4, 5],
+	#game starts on which the matrix rain plays, then every last number of games (4, 6, 8...)
+	"matrix_play_numbers": [1, 2],
 	#device file holding how many games this player has started
 	"plays_record": "user://hint_plays.cfg",
 }
