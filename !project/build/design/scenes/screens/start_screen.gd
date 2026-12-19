@@ -132,7 +132,9 @@ var _updating_dots_animation: Tween
 @onready var team_label: RichTextLabel = %TeamLabel
 @onready var id_label: Label = %IdLabel
 @onready var id_reveal_button: Button = %IdRevealButton
-@onready var web_version_box: VBoxContainer = %WebVersionBox
+@onready var start_notice_box: VBoxContainer = %StartNoticeBox
+@onready var start_notice_label: Label = %StartNoticeLabel
+@onready var start_notice_url: LinkButton = %StartNoticeUrl
 @onready var art_update_button: ArtUpdateButton = %ArtUpdateButton
 @onready var art_update_label: Label = %ArtUpdateLabel
 @onready var music_controller: TextureButton = %MusicController
@@ -157,8 +159,7 @@ func _ready() -> void:
 	info_label.text = _get_menu_description(_menu_choice)
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
-	#the web build is the version the box points to, so it has nothing to point to there
-	web_version_box.visible = not OS.has_feature("web")
+	_show_start_notice()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
@@ -175,6 +176,7 @@ func _ready() -> void:
 	right_arrow.gui_input.connect(_on_arrow_input)
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
+	Signals.start_notice_changed.connect(_show_start_notice)
 	art_update_button.visibility_changed.connect(_switch_art_update_view)
 	art_update_button.visibility_changed.connect(_switch_art_update_label)
 	art_update_button.pressed.connect(_switch_art_update_label)
@@ -363,13 +365,13 @@ func _advance_team_sequence(team_letter: Label) -> void:
 	var letter_sound: AudioStreamPlayer = team_letter.get_node(^"LetterSound")
 	get_tree().create_timer(letter_sound.stream.get_length() + _TEAM_SEQUENCE_ALERT_GAP).timeout.connect(_crumble_team_into_throne)
 
-#while the team row still shows, swaps the team, web version and slogan letters for pixel points slice glitching, vanishing and crumbling into the throne for as long as the alert sound is heard, then plays the alert sound so both start together
+#while the team row still shows, swaps the team, start notice and slogan letters for pixel points slice glitching, vanishing and crumbling into the throne for as long as the alert sound is heard, then plays the alert sound so both start together
 func _crumble_team_into_throne() -> void:
 	if team_label.visible:
-		thrones.crumble(team_label, slogan_label, web_version_box, team_alert_sound.stream.get_length() - Configs.Thrones["silent_tail"])
+		thrones.crumble(team_label, slogan_label, start_notice_box, team_alert_sound.stream.get_length() - Configs.Thrones["silent_tail"])
 		team_label.hide()
 		slogan_label.hide()
-		web_version_box.hide()
+		start_notice_box.hide()
 
 	team_alert_sound.play()
 
@@ -452,11 +454,11 @@ func _on_menu_option_button_input(event: InputEvent) -> void:
 		else:
 			_stop_hold_fill()
 
-#signal Signals.throne_dismissed => brings back the team, slogan and web version letters the throne replaced, so the IT, B order can crumble them again
+#signal Signals.throne_dismissed => brings back the team, slogan and start notice letters the throne replaced, so the IT, B order can crumble them again
 func _on_throne_dismissed() -> void:
 	team_label.show()
 	slogan_label.show()
-	web_version_box.visible = not OS.has_feature("web")
+	_show_start_notice()
 
 #signal Signals.menu_option_selected => shows the hint for the menu option the ballot card has ticked; the team row shows TeamLabel in place of the hidden MenuOptionButton and InfoLabel
 func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
@@ -473,13 +475,22 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 	left_arrow.visible = is_selector_chosen
 	right_arrow.visible = is_selector_chosen
 	_show_button_caption()
-	#the throne stays until the team row is left, the team, slogan and web version letters come back after it
+	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
 	if not is_team_chosen: thrones.clear()
 	team_label.visible = is_team_chosen and not thrones.is_shown()
 	slogan_label.visible = not thrones.is_shown()
-	web_version_box.visible = not OS.has_feature("web") and not thrones.is_shown()
+	_show_start_notice()
 	info_label.visible = not is_team_chosen
 	if not is_team_chosen: info_label.text = _get_menu_description(menu_option)
+
+#shows the start notice with the newest values, for the store builds only, web never shows it; while the throne shows the box stays hidden and its values unchanged
+func _show_start_notice() -> void:
+	start_notice_box.visible = not OS.has_feature("web") and not thrones.is_shown()
+	if not start_notice_box.visible or StartNoticeManager.start_notice.is_empty(): return
+
+	start_notice_label.text = StartNoticeManager.start_notice.notice
+	start_notice_url.text = StartNoticeManager.start_notice.url
+	start_notice_url.uri = StartNoticeManager.start_notice.url
 
 #hint for the menu option; on web the starting hint leaves out shaking the phone
 func _get_menu_description(menu_option: Globals.MainMenu) -> String:

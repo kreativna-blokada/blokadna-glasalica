@@ -31,6 +31,7 @@ GameManager="*uid://bjfmu6oaoxk6g"
 DialogueRepository="*res://!project/build/design/game_setup/dialogue_repository.gd"
 LeaderboardManager="*res://!project/build/design/scenes/screens/leaderboard/leaderboard_manager.gd"
 SoundManager="*res://!project/build/design/audio/sound_manager.gd"
+StartNoticeManager="*res://!project/build/design/updates/content/start_notice/start_notice_manager.gd"
 AppManager="*res://!project/build/design/updates/app/app_manager.gd"
 
 [dialogues]
