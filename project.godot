@@ -24,6 +24,7 @@ boot_splash/minimum_display_time=1
 Configs="*uid://dhhyvc7jn85c8"
 Globals="*uid://ej3a17l3oane"
 Signals="*uid://mla4tmb8bcml"
+ArtManager="*res://!project/build/design/art/art_manager.gd"
 DialoguesManager="*res://!project/build/design/dialogues/dialogues_manager.gd"
 ScreenManager="*uid://lrhmjicg5tti"
 GameManager="*uid://bjfmu6oaoxk6g"

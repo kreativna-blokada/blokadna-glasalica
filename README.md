@@ -74,12 +74,13 @@ Every stop except the ballot box has dialogues, built from real situations and v
 
 ## Build scripts
 
-The project has three separate scripts — two for dialogues, one for exporting:
+The project has four separate scripts — two for dialogues, one for art updates, one for exporting:
 
 | Script                  | Location                   | Purpose                                                 |
 | ----------------------- | -------------------------- | ------------------------------------------------------- |
 | `ZmAI_updater.py`       | `code/!project/dialogues/` | adds ZmAI-supported voter dialogues to `content/`       |
 | `scramble_dialogues.py` | `code/!project/dialogues/` | packs the voter dialogues into scrambled `.bin` content |
+| `pack_art.gd`           | `code/prod/`               | packs changed textures into an art update               |
 | `export.sh`             | `code/prod/`               | headless Godot export for Android, iOS and web          |
 
 ## Running the build scripts
@@ -97,6 +98,13 @@ Scramble dialogues, from `code/`:
 ```bash
 cd '!project/dialogues'
 ./scramble_dialogues.py
+```
+
+Pack changed textures into an art update, from `code/` (see Section 4):
+
+```bash
+godot --headless --import .
+godot --headless --path . -s prod/pack_art.gd -- '!project/art/male-red.png' '!project/art/portraits/portraits.png'
 ```
 
 Export, from `code/` — **important: close the Godot editor first**:
@@ -406,3 +414,22 @@ scrambler_key="<scramble-key>"
 - `debug_release=false` → `== database: PRODUCTION` plus a reminder to lock
   the development database rules
 - otherwise → `== database: development`
+
+---
+
+## 4. Art updates without a store release — `pack_art.gd`
+
+Players on Android and iOS get new art by tapping the art update button on the start screen. The game reads `!project/art_pack/art_manifest.json` and the pack it points to from `main` on GitHub; the web build gets new art when it is republished.
+
+The first tap shows the download size and warns about mobile data, the second one downloads. A broken download continues where it stopped the next time the player taps. If the player has left the start screen, the result shows for a moment over the current screen.
+
+1. Replace the images under `!project/art/`, keeping their names, dimensions and layout.
+2. Import and pack them with the commands above. Textures of the previous update are packed again, so list only the new changes.
+3. Commit `art_manifest.json` and the new `art_pack_<version>.zip` together with the images and push them to `main`.
+
+- Pack with the same Godot version as the released game, otherwise the game rejects the art.
+- Pack every art change before a store release too. The manifest in the build tells the game how new its built-in art is; without it a pack saved earlier would hide the newer art.
+- Before the first release with the art update button, pack any one texture, push it to `main` and only then export. Until a pack is published, the button reports a failed update.
+- A build rejects the whole update if it lists a texture that build lacks or has in another size, so packing a texture added or resized in a newer release ends art updates for older builds.
+- The game rejects a pack that holds anything but the listed textures, so build it only with the script.
+- The previous `.zip` can be deleted with the next update.

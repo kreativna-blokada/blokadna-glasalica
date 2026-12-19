@@ -149,6 +149,14 @@ enum ScoreBoard {
 	Total
 }
 
+#outcome of an art update asked for on the start screen; Offered means newer art was found and waits for the player to agree to the download
+enum ArtUpdate {
+	Offered,
+	Updated,
+	Current,
+	Failed
+}
+
 #why the database did not give the player the username
 enum NameRefuse {
 	Taken,

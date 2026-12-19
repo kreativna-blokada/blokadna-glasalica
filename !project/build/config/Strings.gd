@@ -47,6 +47,19 @@ const CONTROLLER_DESCRIPTIONS: Dictionary[Globals.ControllerType, String] = {
 	GlobalsScript.ControllerType.Screen: "ЕКРАНСКЕ",
 }
 
+#ArtUpdateButton text while the game asks for the newest art
+const ART_UPDATING_CAPTION: String = "АЖУРИРАЊЕ..."
+#ArtUpdateButton text while the newest art downloads, filled with the downloaded percentage
+const ART_PROGRESS_CAPTION: String = "АЖУРИРАЊЕ %d%%"
+#ArtUpdateButton text once newer art is found, filled with the megabytes left to download
+const ART_OFFER_CAPTION: String = "ПРЕУЗМИ ГРАФИКУ (%s MB)\nТРОШИ МОБИЛНИ ИНТЕРНЕТ АКО НЕМА WI-FI"
+#ArtUpdateButton or notice text for each other outcome of the art update
+const ART_UPDATE_CAPTIONS: Dictionary[Globals.ArtUpdate, String] = {
+	GlobalsScript.ArtUpdate.Updated: "ГРАФИКА ЈЕ АЖУРИРАНА",
+	GlobalsScript.ArtUpdate.Current: "ГРАФИКА ЈЕ ВЕЋ НАЈНОВИЈА",
+	GlobalsScript.ArtUpdate.Failed: "АЖУРИРАЊЕ НИЈЕ УСПЕЛО",
+}
+
 #leaderboard screen board status, latin like the game summary before it
 const BOARD_LOADING_MESSAGE: String = "UČITAVANJE..."
 const BOARD_OFFLINE_MESSAGE: String = "RANG LISTA NIJE DOSTUPNA"
