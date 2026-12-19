@@ -40,6 +40,14 @@ signal user_saved(saved_username: String)
 @warning_ignore("unused_signal")
 signal user_refused(refuse_reason: Globals.NameRefuse)
 
+#emitted while the art pack downloads, with how much of it is on the device
+@warning_ignore("unused_signal")
+signal art_update_progressed(downloaded_percent: int)
+
+#emitted when an art update step finishes; Offered means newer art was found and waits for the player to agree, Current means the newest art was already in use
+@warning_ignore("unused_signal")
+signal art_update_finished(update_result: Globals.ArtUpdate)
+
 #emitted when ScreenManager has made a scene the current one
 @warning_ignore("unused_signal")
 signal scene_switched(switched_scene: Node)

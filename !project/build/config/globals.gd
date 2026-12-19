@@ -52,7 +52,7 @@ var Scenes: Dictionary[Variant, Variant] = {
 		"path": "res://!project/build/design/scenes/screens/leaderboard/name_entry.tscn"
 	},
 	Scene.ForceUpdate: {
-		"path": "res://!project/build/design/scenes/screens/force_update/force_update.tscn"
+		"path": "res://!project/build/design/updates/app/force_update.tscn"
 	}
 }
 
@@ -147,6 +147,14 @@ enum ScoreBoard {
 	Daily,
 	Weekly,
 	Total
+}
+
+#outcome of an art update asked for on the start screen; Offered means newer art was found and waits for the player to agree to the download
+enum ArtUpdate {
+	Offered,
+	Updated,
+	Current,
+	Failed
 }
 
 #why the database did not give the player the username

@@ -286,6 +286,27 @@ var ForceUpdate: Dictionary[String, Variant] = {
 	"ios_store_url": "https://apps.apple.com/app/id6817350823",
 }
 
+var ArtUpdate: Dictionary[String, Variant] = {
+	#s without new data before the request for the newest art version gives up
+	"manifest_stall_timeout": 10.0,
+	#s without new data before the art pack download gives up; a slow download that keeps going is never cut off
+	"pack_stall_timeout": 20.0,
+	#s the result stays over the screen when the start screen button is not in sight
+	"notice_duration": 3.0,
+	#s the start screen button takes to assemble at the fastest; a slower download slows it down
+	"assembly_duration": 4.0,
+	#share of the assembly played while the game asks for the newest art, the download fills the rest
+	"check_share": 0.125,
+	#how visible the lines between the tiles of the button are until the art is updated
+	"seam_opacity": 0.22,
+	#s the lines between the tiles take to fade once the art is updated
+	"seam_fade_duration": 0.6,
+	#seconds the whole 3 stays on screen before the menu comes back
+	"whole_numeral_duration": 1.0,
+	#s between two dots of the caption shown while the art updates
+	"dot_duration": 0.4,
+}
+
 var IdReveal: Dictionary[String, Variant] = {
 	#letters per second the player id unveils at, same as the dialogue unveilSpeed
 	"unveil_speed": 30.0,

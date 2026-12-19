@@ -24,13 +24,14 @@ boot_splash/minimum_display_time=1
 Configs="*uid://dhhyvc7jn85c8"
 Globals="*uid://ej3a17l3oane"
 Signals="*uid://mla4tmb8bcml"
-DialoguesManager="*res://!project/build/design/dialogues/dialogues_manager.gd"
+ArtManager="*res://!project/build/design/updates/content/art/art_manager.gd"
+DialoguesManager="*res://!project/build/design/updates/content/dialogues/dialogues_manager.gd"
 ScreenManager="*uid://lrhmjicg5tti"
 GameManager="*uid://bjfmu6oaoxk6g"
 DialogueRepository="*res://!project/build/design/game_setup/dialogue_repository.gd"
 LeaderboardManager="*res://!project/build/design/scenes/screens/leaderboard/leaderboard_manager.gd"
 SoundManager="*res://!project/build/design/audio/sound_manager.gd"
-UpdateManager="*res://!project/build/design/scenes/screens/force_update/update_manager.gd"
+AppManager="*res://!project/build/design/updates/app/app_manager.gd"
 
 [dialogues]
 

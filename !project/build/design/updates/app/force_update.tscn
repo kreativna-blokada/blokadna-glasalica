@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bmcxlbvglfr06"]
 
-[ext_resource type="Script" uid="uid://b7w8lmvr4bcub" path="res://!project/build/design/scenes/screens/force_update/force_update.gd" id="1_force_update"]
+[ext_resource type="Script" uid="uid://b7w8lmvr4bcub" path="res://!project/build/design/updates/app/force_update.gd" id="1_force_update"]
 [ext_resource type="Script" uid="uid://ccfewk3ofj2cy" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="2_pixel_box"]
 [ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="3_sans"]
 [ext_resource type="FontFile" uid="uid://w8p5mlgowyma" path="res://!project/art/UI/DejaVuLGCSansMono.ttf" id="4_mono"]

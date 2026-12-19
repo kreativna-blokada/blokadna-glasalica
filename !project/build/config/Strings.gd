@@ -47,6 +47,15 @@ const CONTROLLER_DESCRIPTIONS: Dictionary[Globals.ControllerType, String] = {
 	GlobalsScript.ControllerType.Screen: "ЕКРАНСКЕ",
 }
 
+#ArtUpdateLabel text while the art updates, its dots appear one by one
+const ART_UPDATING_CAPTION: String = "АЖУРИРАЊЕ ГРАФИКЕ..."
+#notice text for each outcome of the art update, shown when the start screen button is not in sight
+const ART_UPDATE_CAPTIONS: Dictionary[Globals.ArtUpdate, String] = {
+	GlobalsScript.ArtUpdate.Updated: "ГРАФИКА ЈЕ АЖУРИРАНА",
+	GlobalsScript.ArtUpdate.Current: "ГРАФИКА ЈЕ ВЕЋ НАЈНОВИЈА",
+	GlobalsScript.ArtUpdate.Failed: "АЖУРИРАЊЕ НИЈЕ УСПЕЛО",
+}
+
 #leaderboard screen board status, latin like the game summary before it
 const BOARD_LOADING_MESSAGE: String = "UČITAVANJE..."
 const BOARD_OFFLINE_MESSAGE: String = "RANG LISTA NIJE DOSTUPNA"
