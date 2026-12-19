@@ -80,7 +80,7 @@ The project has four separate scripts — two for dialogues, one for art updates
 | ----------------------- | -------------------------- | ------------------------------------------------------- |
 | `ZmAI_updater.py`       | `code/!project/dialogues/` | adds ZmAI-supported voter dialogues to `content/`       |
 | `scramble_dialogues.py` | `code/!project/dialogues/` | packs the voter dialogues into scrambled `.bin` content |
-| `pack_art.gd`           | `code/prod/`               | packs changed textures into an art update               |
+| `update_art.gd`         | `code/prod/`               | packs changed textures into an art update               |
 | `export.sh`             | `code/prod/`               | headless Godot export for Android, iOS and web          |
 
 ## Running the build scripts
@@ -104,7 +104,7 @@ Pack changed textures into an art update, from `code/` (see Section 4):
 
 ```bash
 godot --headless --import .
-godot --headless --path . -s prod/pack_art.gd -- '!project/art/male-red.png' '!project/art/portraits/portraits.png'
+godot --headless --path . -s prod/update_art.gd -- '!project/art/male-red.png' '!project/art/portraits/portraits.png'
 ```
 
 Export, from `code/` — **important: close the Godot editor first**:
@@ -417,7 +417,7 @@ scrambler_key="<scramble-key>"
 
 ---
 
-## 4. Art updates without a store release — `pack_art.gd`
+## 4. Art updates without a store release — `update_art.gd`
 
 Players on Android and iOS get new art by tapping the art update button on the start screen. The game reads `art_manifest.json` and the pack it names from a branch on GitHub that holds nothing else; the web build gets new art when it is republished.
 
@@ -425,8 +425,8 @@ The game looks for new art once per launch, when the start screen opens. Only wh
 
 | Branch     | Holds                                                      | Read by                       |
 | ---------- | ---------------------------------------------------------- | ----------------------------- |
-| `develop`  | the images and `!project/art_pack/`, as the rest of the project | no build; `main` gets them with the next release |
-| `art-test` | a copy of `!project/art_pack/`                             | debug builds and the editor   |
+| `develop`  | the images and `!project/update_art/`, as the rest of the project | no build; `main` gets them with the next release |
+| `art-test` | a copy of `!project/update_art/`                           | debug builds and the editor   |
 | `art-live` | the same copy, once tested                                 | released builds               |
 
 All art work stays on `develop`. Never merge `art-test` or `art-live` with any other branch, and never commit to them by hand: the commands below create and update them.
@@ -437,7 +437,7 @@ All art work stays on `develop`. Never merge `art-test` or `art-live` with any o
 4. Publish them for testing, from `code/` on `develop`, and check the art in a debug build on a phone:
 
    ```bash
-   git push origin "$(git subtree split --prefix='!project/art_pack')":refs/heads/art-test
+   git push origin "$(git subtree split --prefix='!project/update_art')":refs/heads/art-test
    ```
 
 5. Publish the tested files to the players:

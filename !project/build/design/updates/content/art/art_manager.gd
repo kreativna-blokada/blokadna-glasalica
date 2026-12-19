@@ -8,13 +8,13 @@
 #===============================================================================
 extends Node
 
-#branches holding only the published !project/art_pack/ folder: the newest manifest and its pack, written by prod/pack_art.gd
+#branches holding only the published !project/update_art/ folder: the newest manifest and its pack, written by prod/update_art.gd
 #released builds read the live one and debug builds the test one
 const LIVE_ART_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/art-live/"
 const TEST_ART_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/art-test/"
 const MANIFEST_NAME: String = "art_manifest.json"
 #the same manifest as it was when this build was exported; its art version is the version of the built-in art
-const BUILTIN_MANIFEST: String = "res://!project/art_pack/art_manifest.json"
+const BUILTIN_MANIFEST: String = "res://!project/update_art/art_manifest.json"
 
 const SAVED_MANIFEST: String = "user://art_manifest.json"
 const UNCHECKED_MANIFEST: String = "user://art_manifest.tmp"
@@ -65,7 +65,7 @@ func _init() -> void:
 	#the download keeps running while a popup pauses the game
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_active_art_version = _read_manifest(BUILTIN_MANIFEST).get("art_version", 0)
-	#in the editor a saved pack would hide the art being worked on, and prod/pack_art.gd would pack the hidden one
+	#in the editor a saved pack would hide the art being worked on, and prod/update_art.gd would pack the hidden one
 	if not OS.has_feature("editor"):
 		_mount_saved_pack()
 

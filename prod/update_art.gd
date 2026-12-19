@@ -1,15 +1,15 @@
 ##
 # Copyright (C) 2026 Blokadna Igra (kreativna.blokada@proton.me)
 ##
-#description     : Packs changed textures into !project/art_pack/ as an art update for released games:
-#                  godot --headless --path . -s prod/pack_art.gd -- '<texture path>'...
+#description     : Packs changed textures into !project/update_art/ as an art update for released games:
+#                  godot --headless --path . -s prod/update_art.gd -- '<texture path>'...
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
 extends SceneTree
 
 const ART_DIRECTORY: String = "res://!project/art/"
-const PACK_DIRECTORY: String = "res://!project/art_pack/"
+const PACK_DIRECTORY: String = "res://!project/update_art/"
 const ART_MANIFEST: String = PACK_DIRECTORY + "art_manifest.json"
 
 #packs the textures given on the command line and exits, with 1 if anything is wrong
