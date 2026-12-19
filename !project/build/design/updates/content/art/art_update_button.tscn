@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bnkxyar2oet3i"]
 
-[ext_resource type="Script" uid="uid://dsj2jjfx0io72" path="res://!project/build/design/art/art_update_button.gd" id="1_button"]
+[ext_resource type="Script" uid="uid://dsj2jjfx0io72" path="res://!project/build/design/updates/content/art/art_update_button.gd" id="1_button"]
 [ext_resource type="Shader" uid="uid://b7rh1f81tsygc" path="res://!project/art/shaders/puzzle_button.gdshader" id="2_puzzle"]
 [ext_resource type="Texture2D" uid="uid://bydomi3siibde" path="res://!project/art/UI/StartScreen/numeral_mask.png" id="3_numeral"]
 

@@ -52,7 +52,7 @@ var Scenes: Dictionary[Variant, Variant] = {
 		"path": "res://!project/build/design/scenes/screens/leaderboard/name_entry.tscn"
 	},
 	Scene.ForceUpdate: {
-		"path": "res://!project/build/design/scenes/screens/force_update/force_update.tscn"
+		"path": "res://!project/build/design/updates/app/force_update.tscn"
 	}
 }
 

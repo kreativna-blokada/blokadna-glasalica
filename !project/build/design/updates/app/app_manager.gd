@@ -12,7 +12,7 @@ const MINIMUM_VERSION_URL_FORMAT: String = "%s/app/minimum_version.json"
 #digits separated by dots, e.g. 1.3.0
 const VERSION_PATTERN: String = "^\\d+(\\.\\d+)*$"
 #launch screen kept over the paused start screen until the minimum version answers or Configs.ForceUpdate["launch_screen_wait"] passes
-const LAUNCH_SCREEN_SCENE: PackedScene = preload("res://!project/build/design/scenes/screens/force_update/launch_screen.tscn")
+const LAUNCH_SCREEN_SCENE: PackedScene = preload("res://!project/build/design/updates/app/launch_screen.tscn")
 
 #private vars
 var _version_regex: RegEx = RegEx.create_from_string(VERSION_PATTERN)
@@ -48,7 +48,7 @@ func _ready() -> void:
 
 	var request_error: Error = minimum_version_request.request(MINIMUM_VERSION_URL_FORMAT % LeaderboardManager.get_database_endpoint())
 	if request_error != OK:
-		push_warning("UpdateManager._ready: request failed to start (%s)" % error_string(request_error))
+		push_warning("AppManager._ready: request failed to start (%s)" % error_string(request_error))
 		minimum_version_request.queue_free()
 		_release_launch_screen()
 

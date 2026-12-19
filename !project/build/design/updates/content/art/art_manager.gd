@@ -33,7 +33,7 @@ const STALL_FRAME_LIMIT: float = 0.25
 const ART_DIRECTORY: String = "res://!project/art/"
 
 #how an art update ended, shown over any screen; it must not use textures from ART_DIRECTORY, as it loads before the saved pack is mounted
-const NOTICE_SCENE: PackedScene = preload("res://!project/build/design/art/art_update_notice.tscn")
+const NOTICE_SCENE: PackedScene = preload("res://!project/build/design/updates/content/art/art_update_notice.tscn")
 #group of the start screen button, which shows the result itself while it is in sight
 const UPDATE_BUTTON_GROUP: StringName = &"art_update_button"
 

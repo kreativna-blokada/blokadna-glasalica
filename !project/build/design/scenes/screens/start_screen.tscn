@@ -24,7 +24,7 @@
 [ext_resource type="AudioStream" uid="uid://bd62u3m57hkgc" path="res://!project/audio/jingles/8-bit-game-4.mp3" id="15_letter_t_sound"]
 [ext_resource type="AudioStream" uid="uid://dgyiphceo0177" path="res://!project/audio/jingles/retro-synth-alert-sound.mp3" id="15_team_alert_sound"]
 [ext_resource type="PackedScene" path="res://!project/build/design/scenes/screens/thrones.tscn" id="16_thrones"]
-[ext_resource type="PackedScene" uid="uid://bnkxyar2oet3i" path="res://!project/build/design/art/art_update_button.tscn" id="17_art_update_button"]
+[ext_resource type="PackedScene" uid="uid://bnkxyar2oet3i" path="res://!project/build/design/updates/content/art/art_update_button.tscn" id="17_art_update_button"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_start_fill"]
 shader = ExtResource("14_filler")
