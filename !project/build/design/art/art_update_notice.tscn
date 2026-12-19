@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://do5gnbawvmvqo"]
 
 [ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="1_font"]
 
@@ -18,17 +18,16 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[node name="ArtUpdateNotice" type="CanvasLayer"]
+[node name="ArtUpdateNotice" type="CanvasLayer" unique_id=419351704]
 layer = 100
 
-[node name="NoticeLabel" type="Label" parent="."]
+[node name="NoticeLabel" type="Label" parent="." unique_id=537956625]
 unique_name_in_owner = true
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_top = 24.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.496, 0, 0, 1)
 theme_override_fonts/font = ExtResource("1_font")
 theme_override_font_sizes/font_size = 28

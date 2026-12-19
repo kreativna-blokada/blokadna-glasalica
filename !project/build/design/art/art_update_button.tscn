@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bnkxyar2oet3i"]
+
+[ext_resource type="Script" uid="uid://dsj2jjfx0io72" path="res://!project/build/design/art/art_update_button.gd" id="1_button"]
+[ext_resource type="Shader" uid="uid://b7rh1f81tsygc" path="res://!project/art/shaders/puzzle_button.gdshader" id="2_puzzle"]
+[ext_resource type="Texture2D" uid="uid://bydomi3siibde" path="res://!project/art/UI/StartScreen/numeral_mask.png" id="3_numeral"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_puzzle"]
+shader = ExtResource("2_puzzle")
+shader_parameter/numeral_mask = ExtResource("3_numeral")
+shader_parameter/disc_color = Color(1, 1, 1, 1)
+shader_parameter/numeral_color = Color(0.496, 0, 0, 1)
+shader_parameter/seam_color = Color(0, 0, 0, 1)
+shader_parameter/seam_opacity = 0.22
+shader_parameter/seam_width = 0.02
+shader_parameter/ring_width = 0.1075
+shader_parameter/ring_gap = 0.0061
+shader_parameter/progress = 0.0
+shader_parameter/cell_tiles = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/is_column_sliding = false
+shader_parameter/slide_line = 0
+shader_parameter/slide_offset = 0.0
+
+[node name="ArtUpdateButton" type="Button" unique_id=1495833700 groups=["art_update_button"]]
+custom_minimum_size = Vector2(220, 220)
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_button")
+script = ExtResource("1_button")
+
+[node name="PuzzleFace" type="ColorRect" parent="." unique_id=542922421]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_puzzle")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

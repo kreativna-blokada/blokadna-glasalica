@@ -293,6 +293,18 @@ var ArtUpdate: Dictionary[String, Variant] = {
 	"pack_stall_timeout": 20.0,
 	#s the result stays over the screen when the start screen button is not in sight
 	"notice_duration": 3.0,
+	#s the start screen button takes to assemble at the fastest; a slower download slows it down
+	"assembly_duration": 4.0,
+	#share of the assembly played while the game asks for the newest art, the download fills the rest
+	"check_share": 0.125,
+	#how visible the lines between the tiles of the button are until the art is updated
+	"seam_opacity": 0.22,
+	#s the lines between the tiles take to fade once the art is updated
+	"seam_fade_duration": 0.6,
+	#seconds the whole 3 stays on screen before the menu comes back
+	"whole_numeral_duration": 1.0,
+	#s between two dots of the caption shown while the art updates
+	"dot_duration": 0.4,
 }
 
 var IdReveal: Dictionary[String, Variant] = {

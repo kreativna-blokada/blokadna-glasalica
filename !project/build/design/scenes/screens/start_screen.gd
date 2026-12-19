@@ -105,12 +105,14 @@ var _hold_fill_share: float = 0.0
 var _is_hold_counted: bool = false
 #swells and dies out the jump sound volume
 var _jump_sound_fading_animation: Tween
+var _updating_dots_animation: Tween
 
 #onready vars
 @onready var jumper: CenterContainer = %JumperContainer
 @onready var slogan_label: Label = %SloganLabel
 @onready var jump_sound: AudioStreamPlayer = %JumpSound
 @onready var vote_animation: AnimationPlayer = %VoteAnimation
+@onready var ballot_box_selection: Control = $BallotBoxSelection
 @onready var ballot: Control = $BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot
 @onready var masked_ballot: NinePatchRect = %MaskedBallot
 @onready var ballot_origin: Control = $BallotBoxSelection/MaskedBallot/BallotOrigin
@@ -131,7 +133,8 @@ var _jump_sound_fading_animation: Tween
 @onready var id_label: Label = %IdLabel
 @onready var id_reveal_button: Button = %IdRevealButton
 @onready var web_version_box: VBoxContainer = %WebVersionBox
-@onready var art_update_button: Button = %ArtUpdateButton
+@onready var art_update_button: ArtUpdateButton = %ArtUpdateButton
+@onready var art_update_label: Label = %ArtUpdateLabel
 @onready var music_controller: TextureButton = %MusicController
 @onready var zoom_controller: TextureButton = %ZoomController
 @onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterIT, $TeamLabel/ITglouriousBasterds/LetterB]
@@ -153,18 +156,18 @@ func _ready() -> void:
 	_rest_click_fontsize = click_counter_label.get_theme_font_size(&"font_size")
 	info_label.text = _get_menu_description(_menu_choice)
 	id_label.text = Literals.ID_WORD
+	art_update_label.text = Literals.ART_UPDATING_CAPTION
 	#the web build is the version the box points to, so it has nothing to point to there
 	web_version_box.visible = not OS.has_feature("web")
-	#the web build gets new art when it is republished
-	art_update_button.visible = not OS.has_feature("web")
-	if ArtManager.is_updating(): _show_art_updating()
-	elif ArtManager.is_art_offered(): _show_art_offer()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
 	if GameManager.is_returning_home(): _rest_card_on_leaderboard()
+	_switch_art_update_view()
+	_switch_art_update_label()
 
 	menu_option_button.pressed.connect(_on_menu_option_button_pressed)
+	menu_option_button.button_down.connect(_on_menu_option_button_down)
 	menu_option_button.gui_input.connect(_on_menu_option_button_input)
 	jump_sound.finished.connect(_on_jump_sound_finished)
 
@@ -172,11 +175,9 @@ func _ready() -> void:
 	right_arrow.gui_input.connect(_on_arrow_input)
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
-	Signals.art_update_progressed.connect(_on_art_update_progressed)
-	Signals.art_update_finished.connect(_on_art_update_finished)
-	art_update_button.pressed.connect(_on_art_update_button_pressed)
-	#newer art shows on the button without a tap
-	ArtManager.check_art_silently()
+	art_update_button.visibility_changed.connect(_switch_art_update_view)
+	art_update_button.visibility_changed.connect(_switch_art_update_label)
+	art_update_button.pressed.connect(_switch_art_update_label)
 
 	#the button shows whether sound was switched off before the menu loaded
 	music_controller.set_pressed_no_signal(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
@@ -211,9 +212,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_starting: return
 
 	if event.is_action_pressed("initiate"):
-		_start_game()
 		#input consumed, no tree propagation
 		get_viewport().set_input_as_handled()
+		_is_starting = true
+		await _wait_for_art_update()
+		_start_game()
 
 #hides the hand on any press right of the slogan; grabs the card on a vertical drag and emits the ticked row on release; touch only, mouse clicks arrive as emulated touch
 func _gui_input(event: InputEvent) -> void:
@@ -221,7 +224,7 @@ func _gui_input(event: InputEvent) -> void:
 
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
 	if touch_event:
-		if touch_event.pressed and (_is_beside_slogan(touch_event.position) or _is_ballot_touched(touch_event.position)): _snap_card_toward_starting()
+		if touch_event.pressed and ballot_box_selection.visible and (_is_beside_slogan(touch_event.position) or _is_ballot_touched(touch_event.position)): _snap_card_toward_starting()
 		if touch_event.pressed and _card_touch_index < 0 and _is_ballot_touched(touch_event.position):
 			_card_touch_index = touch_event.index
 			_card_pressing_position = _find_origin_height(touch_event.position)
@@ -241,6 +244,12 @@ func _gui_input(event: InputEvent) -> void:
 	elif absf(_card_pointer_position - _card_pressing_position) >= Configs.CardDrag["drag_threshold"]:
 		_take_card_control()
 	accept_event()
+
+#signal MenuOptionButton.button_down => on the starting row starts the waiting art update too, as if the art update button was tapped
+func _on_menu_option_button_down() -> void:
+	if _is_starting or _menu_choice != Globals.MainMenu.Starting: return
+
+	if art_update_button.visible and not art_update_button.disabled: art_update_button.pressed.emit()
 
 #signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; the leaderboard row only opens the leaderboard, the difficulty and controls rows only show their choice
 func _on_menu_option_button_pressed() -> void:
@@ -305,7 +314,6 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 	if _click_count >= Configs.Shake["click_count"]:
 		#clicks stop counting, the last 3 stays in sight a moment before the start sequence
 		_is_starting = true
-		_hide_start_screen_choices()
 		await get_tree().create_timer(Configs.Shake["click_pause"]).timeout
 		_finish_start_sequence()
 
@@ -316,23 +324,6 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 #signal MusicController.toggled => mutes every sound in the game while pressed, unmutes it when released
 func _on_music_controller_switched(is_sound_off: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), is_sound_off)
-
-#signal ArtUpdateButton.pressed => looks for newer art, or downloads it once its size is shown; the button stays disabled until it is done
-func _on_art_update_button_pressed() -> void:
-	_show_art_updating()
-	ArtManager.update_art()
-
-#signal Signals.art_update_progressed => shows on the button how much of the art is downloaded
-func _on_art_update_progressed(downloaded_percent: int) -> void:
-	art_update_button.text = Literals.ART_PROGRESS_CAPTION % downloaded_percent
-
-#signal Signals.art_update_finished => shows on the button how the art update ended, or the offered art, and lets it be tapped again
-func _on_art_update_finished(update_result: Globals.ArtUpdate) -> void:
-	art_update_button.disabled = false
-	if update_result == Globals.ArtUpdate.Offered:
-		_show_art_offer()
-	else:
-		art_update_button.text = Literals.ART_UPDATE_CAPTIONS[update_result]
 
 #signal IdLabel.gui_input => a tap on the ИНДЕКС word switches the player id the same as IdRevealButton; touch only, mouse clicks arrive as emulated touch
 func _on_id_label_input(event: InputEvent) -> void:
@@ -506,8 +497,32 @@ func _on_jump_sound_finished() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
-#true when the screen point lands on the ballot box or on the card rising above it
+#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music and the zoom button only while the art update button is hidden
+func _switch_art_update_view() -> void:
+	var is_menu_shown: bool = not art_update_button.visible
+	ballot_box_selection.visible = is_menu_shown
+	music_controller.visible = is_menu_shown
+	zoom_controller.visible = is_menu_shown
+
+#signals ArtUpdateButton.pressed and visibility_changed => shows the updating caption under the art update button while the art updates; the art update button takes no taps exactly that long
+func _switch_art_update_label() -> void:
+	var is_art_updating: bool = art_update_button.visible and art_update_button.disabled
+	if is_art_updating == art_update_label.visible: return
+
+	art_update_label.visible = is_art_updating
+	if _updating_dots_animation: _updating_dots_animation.kill()
+	if not is_art_updating: return
+
+	_updating_dots_animation = create_tween().set_loops()
+	var dot_count: int = Literals.ART_UPDATING_CAPTION.count(".")
+	for hidden_dot_count: int in range(dot_count, -1, -1):
+		_updating_dots_animation.tween_callback(art_update_label.set_visible_characters.bind(Literals.ART_UPDATING_CAPTION.length() - hidden_dot_count))
+		_updating_dots_animation.tween_interval(Configs.ArtUpdate["dot_duration"])
+
+#true when the screen point lands on the ballot box or on the card rising above it, never while the box is hidden
 func _is_ballot_touched(screen_position: Vector2) -> bool:
+	if not ballot_box_selection.visible: return false
+
 	var masked_position: Vector2 = masked_ballot.get_global_transform_with_canvas().affine_inverse() * screen_position
 	return Rect2(Vector2.ZERO, masked_ballot.size).has_point(masked_position)
 
@@ -629,15 +644,22 @@ func _count_phone_shake(direction: float) -> void:
 	if _shake_count >= Configs.Shake["shake_count"]:
 		_finish_start_sequence()
 
-#stops counting shakes and clicks; game starts once the jump sound finishes this last play, started here if already silent
+#lets the art update under way finish or fail before the game starts
+func _wait_for_art_update() -> void:
+	while art_update_button.visible and art_update_button.disabled:
+		await art_update_button.visibility_changed
+
+#stops counting shakes and clicks, waits for the art update under way; game starts once the jump sound finishes this last play, started here if already silent
 func _finish_start_sequence() -> void:
+	_is_starting = true
+	await _wait_for_art_update()
+
 	#debug builds with skip_intro ticked go straight to the game
 	if skip_intro and OS.is_debug_build():
 		_start_game()
 		return
 
 	_shake_done = true
-	_is_starting = true
 	menu_option_button.disabled = true
 	_hide_start_screen_choices()
 	#final count shows the 3 while the last sound plays out
@@ -659,19 +681,10 @@ func _finish_start_sequence() -> void:
 	init_line_tween.tween_callback(init_line_label.hide)
 	init_line_tween.tween_callback(follow_students_label.show)
 
-#shows on the button that the art update is under way
-func _show_art_updating() -> void:
-	art_update_button.disabled = true
-	art_update_button.text = Literals.ART_UPDATING_CAPTION
-
-#shows on the button how many megabytes the newer art takes, the next tap downloads it
-func _show_art_offer() -> void:
-	var offered_megabytes: float = maxf(ArtManager.get_offered_bytes() / 1000000.0, 0.1)
-	art_update_button.text = Literals.ART_OFFER_CAPTION % ("%.1f" % offered_megabytes).replace(".", ",")
-
 #start sequence is under way, difficulty and the art update can no longer be picked
 func _hide_start_screen_choices() -> void:
 	art_update_button.hide()
+	art_update_button.queue_free()
 	left_arrow.hide()
 	right_arrow.hide()
 

@@ -24,6 +24,7 @@
 [ext_resource type="AudioStream" uid="uid://bd62u3m57hkgc" path="res://!project/audio/jingles/8-bit-game-4.mp3" id="15_letter_t_sound"]
 [ext_resource type="AudioStream" uid="uid://dgyiphceo0177" path="res://!project/audio/jingles/retro-synth-alert-sound.mp3" id="15_team_alert_sound"]
 [ext_resource type="PackedScene" path="res://!project/build/design/scenes/screens/thrones.tscn" id="16_thrones"]
+[ext_resource type="PackedScene" uid="uid://bnkxyar2oet3i" path="res://!project/build/design/art/art_update_button.tscn" id="17_art_update_button"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_start_fill"]
 shader = ExtResource("14_filler")
@@ -133,22 +134,6 @@ spacing_glyph = 2
 [sub_resource type="AtlasTexture" id="AtlasTexture_pointing_hand"]
 atlas = ExtResource("12_hand_gestures")
 region = Rect2(20, 1010, 380, 650)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_update"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.49411765, 0, 0, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_matrix"]
 shader = ExtResource("7_matrix_rain")
@@ -1064,6 +1049,44 @@ texture = SubResource("AtlasTexture_pointing_hand")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="ArtUpdateButton" parent="." unique_id=1530624423 instance=ExtResource("17_art_update_button")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.8125
+anchor_top = 0.5388889
+anchor_right = 0.8125
+anchor_bottom = 0.5388889
+offset_left = -317.5
+offset_top = -223.0
+offset_right = 130.5
+offset_bottom = 225.0
+
+[node name="ArtUpdateLabel" type="Label" parent="." unique_id=1530624425]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.625
+anchor_top = 0.7814815
+anchor_right = 1.0
+anchor_bottom = 0.7814815
+offset_left = -177.0
+offset_top = -89.0
+offset_right = -10.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.496, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 60
+text = "АЖУРИРАЊЕ ГРАФИКЕ..."
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+visible_characters_behavior = 1
+
 [node name="IdBox" type="HBoxContainer" parent="." unique_id=1530624501]
 layout_mode = 1
 anchors_preset = -1
@@ -1141,30 +1164,6 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 44
 text = "https://kreativna-blokada.itch.io/glasalica"
 uri = "https://kreativna-blokada.itch.io/glasalica"
-
-[node name="ArtUpdateButton" type="Button" parent="." unique_id=1530624423 groups=["art_update_button"]]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.3
-anchor_right = 0.3
-offset_left = -260.0
-offset_top = 24.0
-offset_right = 260.0
-offset_bottom = 88.0
-grow_horizontal = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.496, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0.496, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0.496, 0, 0, 1)
-theme_override_colors/font_disabled_color = Color(0.496, 0, 0, 0.6)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_art_update")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_art_update")
-theme_override_styles/hover = SubResource("StyleBoxFlat_art_update")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_art_update")
-text = "АЖУРИРАЈ ГРАФИКУ"
 
 [node name="MusicController" type="TextureButton" parent="." unique_id=1530624421]
 unique_name_in_owner = true
