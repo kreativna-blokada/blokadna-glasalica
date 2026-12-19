@@ -75,7 +75,7 @@ var _card_pointer_distance: float = 0.0
 var _card_snapping_animation: Tween
 #stretches all timing once the matrix rain opens; Configs.Shake["sequence_slowdown"] in debug builds, 1.0 otherwise
 var _sequence_slowdown: float = 1.0
-#games this player started before this screen opened, kept on the device
+#games this player started before this screen opened, kept on the device; starts over from a fixed point, see _wrap_game_start_count
 var _game_start_count: int = 0
 #menu option whose hint shows under the slogan
 var _menu_choice: Globals.MainMenu = Globals.MainMenu.Starting
@@ -661,13 +661,13 @@ func _wait_for_art_update() -> void:
 	while art_update_button.visible and art_update_button.disabled:
 		await art_update_button.visibility_changed
 
-#stops counting shakes and clicks, waits for the art update under way; game starts once the jump sound finishes this last play, started here if already silent
+#stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, otherwise once the jump sound finishes this last play, started here if already silent
 func _finish_start_sequence() -> void:
 	_is_starting = true
 	await _wait_for_art_update()
 
-	#debug builds with skip_intro ticked go straight to the game
-	if skip_intro and OS.is_debug_build():
+	#games without the matrix rain, and debug builds with skip_intro ticked, go straight to the game
+	if not _is_matrix_scheduled() or (skip_intro and OS.is_debug_build()):
 		_start_game()
 		return
 
@@ -788,7 +788,7 @@ func _play_jump_sound(is_restarted: bool = true) -> void:
 func _load_game_start_count() -> void:
 	var start_record: ConfigFile = ConfigFile.new()
 	if start_record.load(Configs.HandHint["plays_record"]) == OK:
-		_game_start_count = int(start_record.get_value("plays", "game_start_count", 0))
+		_game_start_count = _wrap_game_start_count(int(start_record.get_value("plays", "game_start_count", 0)))
 
 #writes how many games this player started to the device
 func _save_game_start_count() -> void:
@@ -798,15 +798,35 @@ func _save_game_start_count() -> void:
 	if save_error != OK:
 		push_warning("StartScreen._save_game_start_count: cannot write %s (%s)" % [Configs.HandHint["plays_record"], error_string(save_error)])
 
-#true when the game about to start is one of Configs.HandHint["play_numbers"]
+#takes the count back once the hand and the matrix rain have both run a full round of repeats, keeping their pace
+func _wrap_game_start_count(game_start_count: int) -> int:
+	var last_hand_number: int = Configs.HandHint["play_numbers"][-1]
+	var last_matrix_number: int = Configs.HandHint["matrix_play_numbers"][-1]
+	var repeat_start: int = maxi(last_hand_number, last_matrix_number)
+	var round_length: int = last_hand_number * last_matrix_number
+
+	if game_start_count < repeat_start + round_length: return game_start_count
+	return repeat_start + (game_start_count - repeat_start) % round_length
+
+#true when the pointing hand shows for the game about to start
 func _is_hint_scheduled() -> bool:
-	var play_numbers: Array = Configs.HandHint["play_numbers"]
-	return play_numbers.has(_game_start_count + 1)
+	return is_game_scheduled(_game_start_count + 1, Configs.HandHint["play_numbers"])
+
+#true when the matrix rain plays before the game about to start
+func _is_matrix_scheduled() -> bool:
+	return is_game_scheduled(_game_start_count + 1, Configs.HandHint["matrix_play_numbers"])
+
+#true when the game is one of the play numbers, or a multiple of the last one after it
+static func is_game_scheduled(game_number: int, play_numbers: Array) -> bool:
+	var last_number: int = play_numbers[-1]
+
+	if game_number <= last_number: return play_numbers.has(game_number)
+	return game_number % last_number == 0
 
 #starts the game through GameManager so it switches to the main game screen
 func _start_game() -> void:
 	_is_starting = true
-	_game_start_count += 1
+	_game_start_count = _wrap_game_start_count(_game_start_count + 1)
 	_save_game_start_count()
 
 	#### zoom_controller.button_pressed re-introduces 153f7a2 - 60e239c implementation
