@@ -421,7 +421,7 @@ scrambler_key="<scramble-key>"
 
 Players on Android and iOS get new art by tapping the art update button on the start screen. The game reads `!project/art_pack/art_manifest.json` and the pack it points to from `main` on GitHub; the web build gets new art when it is republished.
 
-The first tap shows the download size and warns about mobile data, the second one downloads. A broken download continues where it stopped the next time the player taps. If the player has left the start screen, the result shows for a moment over the current screen.
+The game looks for new art once per launch, when the start screen opens. If there is any, the button shows the download size and warns about mobile data, and a tap downloads it. Otherwise the button stays as it is, and a tap looks again. A broken download continues where it stopped the next time the player taps. If the player has left the start screen, the result shows for a moment over the current screen.
 
 1. Replace the images under `!project/art/`, keeping their names, dimensions and layout.
 2. Import and pack them with the commands above. Textures of the previous update are packed again, so list only the new changes.
