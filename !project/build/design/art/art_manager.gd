@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Blokadna Igra (kreativna.blokada@proton.me)
 ##
 #description     : Art content provider; mounts the saved art pack before any art loads
-#                  and downloads, checks and applies a newer one from GitHub on request
+#                  looks for a newer one on GitHub and downloads, checks and applies it on request
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
@@ -37,6 +37,10 @@ const UPDATE_BUTTON_GROUP: StringName = &"art_update_button"
 #private vars
 var _active_art_version: int = 0
 var _is_updating: bool = false
+#the check under way was not asked for by the player, so only newer art is reported
+var _is_check_silent: bool = false
+#the silent check runs once per game launch
+var _is_silent_check_done: bool = false
 #manifest of the newer art the player was told about and can now download, empty if none
 var _offered_manifest: Dictionary = {}
 #bytes the running manifest request had at its last stall check
@@ -70,9 +74,9 @@ func _init() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
-#checks whether an art update is under way
+#checks whether an art update the player asked for is under way
 func is_updating() -> bool:
-	return _is_updating
+	return _is_updating and not _is_check_silent
 
 #checks whether the player was told about newer art that is not downloaded yet
 func is_art_offered() -> bool:
@@ -84,9 +88,10 @@ func get_offered_bytes() -> int:
 		return 0
 	return _offered_manifest.pack_bytes - _get_file_size(PARTIAL_PACK_FORMAT % _offered_manifest.art_version)
 
-#looks for newer art and offers it, or downloads and applies the art already offered; then emits Signals.art_update_finished; does nothing while an update is under way
+#looks for newer art and offers it, or downloads and applies the art already offered; then emits Signals.art_update_finished; while a silent check is under way its result is reported instead
 func update_art() -> void:
 	if _is_updating:
+		_is_check_silent = false
 		return
 
 	_is_updating = true
@@ -97,6 +102,26 @@ func update_art() -> void:
 		update_result = await _find_newest_art()
 	else:
 		update_result = await _apply_art(chosen_manifest)
+	_finish_update(update_result)
+
+#looks for newer art once per game launch without the player asking; reports only newer art, unless the player taps the button meanwhile
+func check_art_silently() -> void:
+	if _is_silent_check_done or _is_updating or is_art_offered() or OS.has_feature("web"):
+		return
+
+	_is_silent_check_done = true
+	_is_updating = true
+	_is_check_silent = true
+	var check_result: Globals.ArtUpdate = await _find_newest_art()
+	if _is_check_silent and check_result != Globals.ArtUpdate.Offered:
+		_is_check_silent = false
+		_is_updating = false
+		return
+	_finish_update(check_result)
+
+#ends the update under way and reports its result
+func _finish_update(update_result: Globals.ArtUpdate) -> void:
+	_is_check_silent = false
 	_is_updating = false
 	Signals.art_update_finished.emit(update_result)
 	if update_result != Globals.ArtUpdate.Offered:
@@ -118,7 +143,14 @@ func _find_newest_art() -> Globals.ArtUpdate:
 
 	#only the download of this art can be resumed, any other one is out of date
 	_remove_partial_packs(hosted_manifest.art_version)
-	if hosted_manifest.godot_version != _get_godot_version() or not _has_matching_sizes(hosted_manifest.textures):
+	var is_art_fitting: bool = hosted_manifest.godot_version == _get_godot_version()
+	for replaced_texture: Dictionary in hosted_manifest.textures:
+		if not is_art_fitting:
+			break
+		is_art_fitting = _has_matching_size(replaced_texture)
+		#one per frame, as the silent check runs while the player uses the start screen
+		await get_tree().process_frame
+	if not is_art_fitting:
 		push_warning("ArtManager._find_newest_art: art %d does not fit this build, ignored" % hosted_manifest.art_version)
 		return Globals.ArtUpdate.Failed
 
@@ -207,12 +239,16 @@ func _reload_textures(replaced_textures: Array) -> void:
 #checks whether every listed texture exists in this build with the same dimensions
 func _has_matching_sizes(replaced_textures: Array) -> bool:
 	for replaced_texture: Dictionary in replaced_textures:
-		if not ResourceLoader.exists(replaced_texture.path, "Texture2D"):
-			return false
-		var current_texture: Texture2D = load(replaced_texture.path) as Texture2D
-		if current_texture == null or current_texture.get_size() != Vector2(replaced_texture.width, replaced_texture.height):
+		if not _has_matching_size(replaced_texture):
 			return false
 	return true
+
+#checks whether the listed texture exists in this build with the same dimensions
+func _has_matching_size(replaced_texture: Dictionary) -> bool:
+	if not ResourceLoader.exists(replaced_texture.path, "Texture2D"):
+		return false
+	var current_texture: Texture2D = load(replaced_texture.path) as Texture2D
+	return current_texture != null and current_texture.get_size() == Vector2(replaced_texture.width, replaced_texture.height)
 
 #checks whether the pack holds the imported file of every listed texture and nothing else, so it can never replace scripts or scenes
 func _has_only_textures(pack_path: String, listed_textures: Array) -> bool:

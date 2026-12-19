@@ -175,6 +175,8 @@ func _ready() -> void:
 	Signals.art_update_progressed.connect(_on_art_update_progressed)
 	Signals.art_update_finished.connect(_on_art_update_finished)
 	art_update_button.pressed.connect(_on_art_update_button_pressed)
+	#newer art shows on the button without a tap
+	ArtManager.check_art_silently()
 
 	#the button shows whether sound was switched off before the menu loaded
 	music_controller.set_pressed_no_signal(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
