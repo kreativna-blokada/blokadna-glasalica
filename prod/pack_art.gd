@@ -10,8 +10,6 @@ extends SceneTree
 
 const ART_DIRECTORY: String = "res://!project/art/"
 const PACK_DIRECTORY: String = "res://!project/art_pack/"
-#online location of PACK_DIRECTORY, the one ArtManager.HOSTED_MANIFEST points into
-const HOSTED_PACK_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/art_pack/"
 const ART_MANIFEST: String = PACK_DIRECTORY + "art_manifest.json"
 
 #packs the textures given on the command line and exits, with 1 if anything is wrong
@@ -79,13 +77,13 @@ func _pack_textures(texture_paths: PackedStringArray) -> bool:
 	manifest_file.store_string(JSON.stringify({
 		"art_version": art_version,
 		"godot_version": "%d.%d.%d" % [version_info.major, version_info.minor, version_info.patch],
-		"pack_url": HOSTED_PACK_DIRECTORY + pack_path.get_file(),
+		"pack_name": pack_path.get_file(),
 		"pack_bytes": FileAccess.get_size(pack_path),
 		"pack_sha256": FileAccess.get_sha256(pack_path),
 		"textures": listed_textures,
 	}, "\t", false) + "\n")
 
-	print("Packed %d textures, version %d -> %s (commit and push it with art_manifest.json to main to publish)" % [listed_textures.size(), art_version, pack_path])
+	print("Packed %d textures, version %d -> %s (commit it with art_manifest.json to develop, then publish it as README.md Section 4 says)" % [listed_textures.size(), art_version, pack_path])
 	return true
 
 #returns the imported file of the texture, or "" if it is no art texture or was not imported since its last change

@@ -8,8 +8,11 @@
 #===============================================================================
 extends Node
 
-#manifest of the newest art pack, written by prod/pack_art.gd
-const HOSTED_MANIFEST: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/art_pack/art_manifest.json"
+#branches holding only the published !project/art_pack/ folder: the newest manifest and its pack, written by prod/pack_art.gd
+#released builds read the live one and debug builds the test one
+const LIVE_ART_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/art-live/"
+const TEST_ART_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/art-test/"
+const MANIFEST_NAME: String = "art_manifest.json"
 #the same manifest as it was when this build was exported; its art version is the version of the built-in art
 const BUILTIN_MANIFEST: String = "res://!project/art_pack/art_manifest.json"
 
@@ -82,12 +85,6 @@ func is_updating() -> bool:
 func is_art_offered() -> bool:
 	return not _offered_manifest.is_empty()
 
-#bytes the offered art still has to download, 0 while no art is offered
-func get_offered_bytes() -> int:
-	if _offered_manifest.is_empty():
-		return 0
-	return _offered_manifest.pack_bytes - _get_file_size(PARTIAL_PACK_FORMAT % _offered_manifest.art_version)
-
 #looks for newer art and offers it, or downloads and applies the art already offered; then emits Signals.art_update_finished; while a silent check is under way its result is reported instead
 func update_art() -> void:
 	if _is_updating:
@@ -104,7 +101,7 @@ func update_art() -> void:
 		update_result = await _apply_art(chosen_manifest)
 	_finish_update(update_result)
 
-#looks for newer art once per game launch without the player asking; reports only newer art, unless the player taps the button meanwhile
+#looks for newer art once per game launch without the player asking; reports no failure and shows no notice, unless the player taps the button meanwhile
 func check_art_silently() -> void:
 	if _is_silent_check_done or _is_updating or is_art_offered() or OS.has_feature("web"):
 		return
@@ -129,7 +126,7 @@ func _finish_update(update_result: Globals.ArtUpdate) -> void:
 
 #asks for the newest art and offers it if it is newer and fits this build; nothing large is downloaded before the player agrees
 func _find_newest_art() -> Globals.ArtUpdate:
-	var manifest_response: Array = await _download(HOSTED_MANIFEST, Configs.ArtUpdate["manifest_stall_timeout"])
+	var manifest_response: Array = await _download(_get_hosted_directory() + MANIFEST_NAME, Configs.ArtUpdate["manifest_stall_timeout"])
 	if not _is_download_complete(manifest_response):
 		return Globals.ArtUpdate.Failed
 
@@ -286,7 +283,7 @@ func _download_pack(hosted_manifest: Dictionary, partial_pack: String) -> bool:
 			push_warning("ArtManager._download_pack: cannot write %s (%s)" % [partial_pack, error_string(FileAccess.get_open_error())])
 			return false
 		partial_file.seek_end()
-		var is_part_usable: bool = await _receive_pack(hosted_manifest.pack_url, partial_file, pack_bytes)
+		var is_part_usable: bool = await _receive_pack(_get_hosted_directory() + hosted_manifest.pack_name, partial_file, pack_bytes)
 		var received_bytes: int = partial_file.get_position()
 		partial_file.close()
 		#a full storage may only show once the file is closed; its part is not kept, it would hold on to the last free space
@@ -415,7 +412,7 @@ func _read_manifest(manifest_path: String) -> Dictionary:
 		return {}
 	return _parse_manifest(FileAccess.get_file_as_string(manifest_path))
 
-#returns {art_version, godot_version, pack_url, pack_bytes, pack_sha256, textures: [{path, width, height}]}, or an empty dictionary if the text is not a valid manifest
+#returns {art_version, godot_version, pack_name, pack_bytes, pack_sha256, textures: [{path, width, height}]}, or an empty dictionary if the text is not a valid manifest
 func _parse_manifest(manifest_text: String) -> Dictionary:
 	var json_parser: JSON = JSON.new()
 	if json_parser.parse(manifest_text) != OK or not json_parser.data is Dictionary:
@@ -426,7 +423,7 @@ func _parse_manifest(manifest_text: String) -> Dictionary:
 		return {}
 	if not parsed_manifest.get("pack_bytes") is float or parsed_manifest.pack_bytes < 1:
 		return {}
-	for text_field: String in ["godot_version", "pack_url", "pack_sha256"]:
+	for text_field: String in ["godot_version", "pack_name", "pack_sha256"]:
 		if not parsed_manifest.get(text_field) is String:
 			return {}
 	for listed_texture: Variant in parsed_manifest.textures:
@@ -438,6 +435,10 @@ func _parse_manifest(manifest_text: String) -> Dictionary:
 	parsed_manifest.art_version = int(parsed_manifest.art_version)
 	parsed_manifest.pack_bytes = int(parsed_manifest.pack_bytes)
 	return parsed_manifest
+
+#returns the online folder this build takes its art from
+func _get_hosted_directory() -> String:
+	return TEST_ART_DIRECTORY if OS.is_debug_build() else LIVE_ART_DIRECTORY
 
 #returns this app version, e.g. 1.2.1
 func _get_app_version() -> String:
