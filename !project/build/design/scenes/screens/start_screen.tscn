@@ -49,22 +49,6 @@ corner_radius_top_right = 36
 corner_radius_bottom_right = 36
 corner_radius_bottom_left = 36
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_update"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.49411765, 0, 0, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_counter_fill"]
 shader = ExtResource("14_filler")
 shader_parameter/fill_edge = 0.0
@@ -149,6 +133,22 @@ spacing_glyph = 2
 [sub_resource type="AtlasTexture" id="AtlasTexture_pointing_hand"]
 atlas = ExtResource("12_hand_gestures")
 region = Rect2(20, 1010, 380, 650)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_update"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.49411765, 0, 0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_matrix"]
 shader = ExtResource("7_matrix_rain")
