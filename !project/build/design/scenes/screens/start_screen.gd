@@ -43,7 +43,7 @@ const _NAME_GLITCH_STEPS: int = 7
 
 #exported vars
 @export_group("Main Menu")
-#controls the start screen opens with; the controls row switches it at runtime
+#controls the start screen opens with; the controls row and the ScreenControls button switch it at runtime
 @export var controller_type: Globals.ControllerType = Globals.ControllerType.Classic
 #difficulty the start screen opens with; the difficulty row switches it at runtime
 @export var difficulty_type: GameDescriptor.Difficulty = GameDescriptor.Difficulty.NORMAL
@@ -139,6 +139,7 @@ var _updating_dots_animation: Tween
 @onready var art_update_label: Label = %ArtUpdateLabel
 @onready var music_controller: TextureButton = %MusicController
 @onready var zoom_controller: TextureButton = %ZoomController
+@onready var screen_controls: TextureButton = $ScreenControls
 @onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterIT, $TeamLabel/ITglouriousBasterds/LetterB]
 @onready var team_alert_sound: AudioStreamPlayer = $TeamLabel/ITglouriousBasterds/AlertSound
 @onready var thrones: Thrones = %Thrones
@@ -184,6 +185,9 @@ func _ready() -> void:
 	#the button shows whether sound was switched off before the menu loaded
 	music_controller.set_pressed_no_signal(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
 	music_controller.toggled.connect(_on_music_controller_switched)
+	#the button shows the picture of the chosen controls
+	screen_controls.set_pressed_no_signal(controller_type == Globals.ControllerType.Screen)
+	screen_controls.toggled.connect(_on_screen_controls_switched)
 	id_reveal_button.pressed.connect(_switch_player_id)
 	#a Label ignores taps by default, the ИНДЕКС word has to catch them to switch the player id
 	id_label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -323,6 +327,11 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 ####func _on_difficulty_changed(difficulty: GameDescriptor.Difficulty) -> void:
 ####	_chosen_difficulty = difficulty
 
+#signal ScreenControls.toggled => picks the on-screen controls while pressed, the classic ones when released; the controls row caption follows
+func _on_screen_controls_switched(is_screen_chosen: bool) -> void:
+	controller_type = Globals.ControllerType.Screen if is_screen_chosen else Globals.ControllerType.Classic
+	_show_button_caption()
+
 #signal MusicController.toggled => mutes every sound in the game while pressed, unmutes it when released
 func _on_music_controller_switched(is_sound_off: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), is_sound_off)
@@ -435,7 +444,8 @@ func _on_arrow_input(event: InputEvent) -> void:
 	_arrow_switch_moment = current_moment
 	SoundManager.play_stinger(Globals.Sound.MenuSelect)
 	if _menu_choice == Globals.MainMenu.Controls:
-		controller_type = Globals.ControllerType.Screen if controller_type == Globals.ControllerType.Classic else Globals.ControllerType.Classic
+		#toggled signal switches controller_type
+		screen_controls.button_pressed = not screen_controls.button_pressed
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -508,12 +518,13 @@ func _on_jump_sound_finished() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
-#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music and the zoom button only while the art update button is hidden; without the box no row can be picked, so the starting one is chosen
+#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music, the zoom and the screen controls button only while the art update button is hidden; without the box no row can be picked, so the starting one is chosen
 func _switch_art_update_view() -> void:
 	var is_menu_shown: bool = not art_update_button.visible
 	ballot_box_selection.visible = is_menu_shown
 	music_controller.visible = is_menu_shown
 	zoom_controller.visible = is_menu_shown
+	screen_controls.visible = is_menu_shown
 	if not is_menu_shown and _menu_choice != Globals.MainMenu.Starting: _rest_card_on_choice(Globals.MainMenu.Starting)
 
 #signals ArtUpdateButton.pressed and visibility_changed => shows the updating caption under the art update button while the art updates; the art update button takes no taps exactly that long
@@ -693,12 +704,13 @@ func _finish_start_sequence() -> void:
 	init_line_tween.tween_callback(init_line_label.hide)
 	init_line_tween.tween_callback(follow_students_label.show)
 
-#start sequence is under way, difficulty and the art update can no longer be picked
+#start sequence is under way, difficulty, controls and the art update can no longer be picked
 func _hide_start_screen_choices() -> void:
 	art_update_button.hide()
 	art_update_button.queue_free()
 	left_arrow.hide()
 	right_arrow.hide()
+	screen_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 #shows on ClickCounterLabel the chosen difficulty or controls while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
 func _show_button_caption() -> void:

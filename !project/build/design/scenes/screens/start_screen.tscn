@@ -15,8 +15,10 @@
 [ext_resource type="Texture2D" uid="uid://c7wco8188uhax" path="res://!project/art/UI/StartScreen/room_backdrop.png" id="11_room_backdrop"]
 [ext_resource type="Texture2D" uid="uid://cswr1e57naoql" path="res://!project/art/UI/StartScreen/slot_shade.png" id="11_slot_shade"]
 [ext_resource type="Texture2D" uid="uid://diwq7abyqmllt" path="res://!project/art/UI/hand gestures.jpeg" id="12_hand_gestures"]
+[ext_resource type="Texture2D" uid="uid://dqe4n7oyttrfy" path="res://!project/art/UI/Buttons/setup-mobile-controls.png" id="13_mobile_controls"]
 [ext_resource type="Texture2D" uid="uid://bflu6t87htifh" path="res://!project/art/UI/Buttons/setup-music-active.png" id="13_music_active"]
 [ext_resource type="Texture2D" uid="uid://bggx3osjd627g" path="res://!project/art/UI/Buttons/setup-music-default.png" id="13_music_default"]
+[ext_resource type="Texture2D" uid="uid://bjhwv8163o1er" path="res://!project/art/UI/Buttons/setup-screen-controls.png" id="13_screen_controls"]
 [ext_resource type="Texture2D" uid="uid://clj5env0n8wrv" path="res://!project/art/UI/Buttons/setup-zoom-active.png" id="13_zoom_active"]
 [ext_resource type="Texture2D" uid="uid://d3usamqtowmd" path="res://!project/art/UI/Buttons/setup-zoom-default.png" id="13_zoom_default"]
 [ext_resource type="Shader" uid="uid://b3735lhktr6ra" path="res://!project/art/shaders/filler.gdshader" id="14_filler"]
@@ -1148,7 +1150,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.496, 0, 0, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 30
-text = "ИГРА ЈЕ ДОСТУПНА И НА ИНТЕРНЕТУ:"
+text = "ПОГЛЕДАЈТЕ ИНТЕРНЕТ ВЕРЗИЈА ЈЕР ЈЕ НАЈАЖУРНИЈА,
+ПОШТО ПЛАТФОРМЕ ЗА ДИСТРИБУЦИЈУ НАМЕЋУ ОГРАНИЧЕЊА:"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -1174,10 +1177,10 @@ anchor_left = 0.8125
 anchor_top = 1.0
 anchor_right = 0.8125
 anchor_bottom = 1.0
-offset_left = 184.0
-offset_top = -202.0
-offset_right = 304.0
-offset_bottom = -82.0
+offset_left = 240.0
+offset_top = -261.0
+offset_right = 360.0
+offset_bottom = -141.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
@@ -1195,16 +1198,36 @@ anchor_left = 0.8125
 anchor_top = 1.0
 anchor_right = 0.8125
 anchor_bottom = 1.0
-offset_left = 81.0
-offset_top = -143.0
-offset_right = 201.0
-offset_bottom = -23.0
+offset_left = 134.0
+offset_top = -144.0
+offset_right = 254.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
 toggle_mode = true
 texture_normal = ExtResource("13_zoom_active")
 texture_pressed = ExtResource("13_zoom_default")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ScreenControls" type="TextureButton" parent="." unique_id=1766211208]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.8125
+anchor_top = 1.0
+anchor_right = 0.8125
+anchor_bottom = 1.0
+offset_left = 240.0
+offset_top = -144.0
+offset_right = 360.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+toggle_mode = true
+texture_normal = ExtResource("13_mobile_controls")
+texture_pressed = ExtResource("13_screen_controls")
 ignore_texture_size = true
 stretch_mode = 5
 
