@@ -28,6 +28,8 @@ const _ROW_TICK_SPACING: float = 0.64
 const _SEARCH_MOMENT_ITERATIONS: int = 16
 #rows on the card, ticked one after another as the ballot goes down the slot
 const _ROW_COUNT: int = 5
+#index in Literals.THEME_CAPTIONS of the theme the start screen opens with, СТУДЕНТ
+const _DEFAULT_THEME_INDEX: int = 5
 #px the IT and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
 #seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
@@ -43,7 +45,7 @@ const _NAME_GLITCH_STEPS: int = 7
 
 #exported vars
 @export_group("Main Menu")
-#controls the start screen opens with; the controls row and the ScreenControls button switch it at runtime
+#controls the start screen opens with; the ScreenControls button switches it at runtime
 @export var controller_type: Globals.ControllerType = Globals.ControllerType.Classic
 #difficulty the start screen opens with; the difficulty row switches it at runtime
 @export var difficulty_type: GameDescriptor.Difficulty = GameDescriptor.Difficulty.NORMAL
@@ -92,6 +94,8 @@ var _team_sequence_count: int = 0
 var _name_glitch_animation: Tween
 #ms tick of the latest difficulty switch, arrow taps closer than Configs.MenuDifficulty["tap_debounce"] to it are ignored
 var _arrow_switch_moment: int = 0
+#index in Literals.THEME_CAPTIONS of the theme shown on the themes row
+var _theme_index: int = _DEFAULT_THEME_INDEX
 #player id shown after the ИНДЕКС word, fully or still unveiling
 var _is_player_id_shown: bool = false
 var _player_id_unveiling_animation: Tween
@@ -173,8 +177,8 @@ func _ready() -> void:
 	menu_option_button.gui_input.connect(_on_menu_option_button_input)
 	jump_sound.finished.connect(_on_jump_sound_finished)
 
-	left_arrow.gui_input.connect(_on_arrow_input)
-	right_arrow.gui_input.connect(_on_arrow_input)
+	left_arrow.gui_input.connect(_on_arrow_input.bind(-1))
+	right_arrow.gui_input.connect(_on_arrow_input.bind(1))
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
 	Signals.start_notice_changed.connect(_show_start_notice)
@@ -259,7 +263,7 @@ func _on_menu_option_button_down() -> void:
 
 #signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; the leaderboard row only opens the leaderboard, the difficulty and controls rows only show their choice
 func _on_menu_option_button_pressed() -> void:
-	if _is_starting or _is_hold_counted or _menu_choice in [Globals.MainMenu.Leaderboard, Globals.MainMenu.Difficulty, Globals.MainMenu.Controls]: return
+	if _is_starting or _is_hold_counted or _menu_choice in [Globals.MainMenu.Leaderboard, Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]: return
 
 	_count_start_press(_click_count + 1)
 	_sweep_click_fill()
@@ -327,10 +331,9 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 ####func _on_difficulty_changed(difficulty: GameDescriptor.Difficulty) -> void:
 ####	_chosen_difficulty = difficulty
 
-#signal ScreenControls.toggled => picks the on-screen controls while pressed, the classic ones when released; the controls row caption follows
+#signal ScreenControls.toggled => picks the on-screen controls while pressed, the classic ones when released
 func _on_screen_controls_switched(is_screen_chosen: bool) -> void:
 	controller_type = Globals.ControllerType.Screen if is_screen_chosen else Globals.ControllerType.Classic
-	_show_button_caption()
 
 #signal MusicController.toggled => mutes every sound in the game while pressed, unmutes it when released
 func _on_music_controller_switched(is_sound_off: bool) -> void:
@@ -432,8 +435,8 @@ func _hide_player_id() -> void:
 	id_label.text = Literals.ID_WORD
 	id_label.visible_characters = -1
 
-#signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty or the controls of the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
-func _on_arrow_input(event: InputEvent) -> void:
+#signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty, or steps the theme back or forward, stopping at the first and last, on the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
+func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _is_starting: return
 
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
@@ -443,9 +446,8 @@ func _on_arrow_input(event: InputEvent) -> void:
 
 	_arrow_switch_moment = current_moment
 	SoundManager.play_stinger(Globals.Sound.MenuSelect)
-	if _menu_choice == Globals.MainMenu.Controls:
-		#toggled signal switches controller_type
-		screen_controls.button_pressed = not screen_controls.button_pressed
+	if _menu_choice == Globals.MainMenu.Themes:
+		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -481,7 +483,7 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 		_set_hold_fill(0.0)
 	var is_team_chosen: bool = menu_option == Globals.MainMenu.Team
 	menu_option_button.visible = not is_team_chosen
-	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Controls]
+	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
 	left_arrow.visible = is_selector_chosen
 	right_arrow.visible = is_selector_chosen
 	_show_button_caption()
@@ -712,7 +714,7 @@ func _hide_start_screen_choices() -> void:
 	right_arrow.hide()
 	screen_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-#shows on ClickCounterLabel the chosen difficulty or controls while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
+#shows on ClickCounterLabel the chosen difficulty or theme while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
 func _show_button_caption() -> void:
 	if _menu_choice == Globals.MainMenu.Leaderboard:
 		click_counter_label.text = Literals.LEADERBOARD_BUTTON_CAPTION
@@ -720,8 +722,8 @@ func _show_button_caption() -> void:
 	elif _menu_choice == Globals.MainMenu.Difficulty:
 		click_counter_label.text = Literals.DIFFICULTY_DESCRIPTIONS[difficulty_type]
 		click_counter_label.add_theme_font_size_override(&"font_size", Configs.MenuDifficulty["font_size"])
-	elif _menu_choice == Globals.MainMenu.Controls:
-		click_counter_label.text = Literals.CONTROLLER_DESCRIPTIONS[controller_type]
+	elif _menu_choice == Globals.MainMenu.Themes:
+		click_counter_label.text = Literals.THEME_CAPTIONS[_theme_index]
 		click_counter_label.add_theme_font_size_override(&"font_size", Configs.MenuDifficulty["font_size"])
 	elif _click_count == 0:
 		click_counter_label.text = _rest_click_caption
