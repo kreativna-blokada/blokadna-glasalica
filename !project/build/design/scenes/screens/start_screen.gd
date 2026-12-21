@@ -498,11 +498,11 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 #shows the start notice with the newest values, for the store builds only, web never shows it; while the throne shows the box stays hidden and its values unchanged
 func _show_start_notice() -> void:
 	start_notice_box.visible = not OS.has_feature("web") and not thrones.is_shown()
-	if not start_notice_box.visible or StartNoticeManager.start_notice.is_empty(): return
+	if not start_notice_box.visible or StartScreenManager.start_notice.is_empty(): return
 
-	start_notice_label.text = StartNoticeManager.start_notice.notice
-	start_notice_url.text = StartNoticeManager.start_notice.url
-	start_notice_url.uri = StartNoticeManager.start_notice.url
+	start_notice_label.text = StartScreenManager.start_notice.notice
+	start_notice_url.text = StartScreenManager.start_notice.url
+	start_notice_url.uri = StartScreenManager.start_notice.url
 
 #hint for the menu option; on web the starting hint leaves out shaking the phone
 func _get_menu_description(menu_option: Globals.MainMenu) -> String:

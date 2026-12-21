@@ -1,7 +1,7 @@
 ##
 # Copyright (C) 2026 Blokadna Igra (kreativna.blokada@proton.me)
 ##
-#description     : Start notice provider; keeps the last valid notice and url saved on the device
+#description     : Start screen provider; keeps the last valid notice and url saved on the device
 #                  and refreshes them from GitHub on every start
 #maintainer      : Zeljko
 #version         : 1.0
@@ -10,11 +10,11 @@ extends Node
 
 #the notice and the url under it, published through the dialogue branches
 #released builds read the live one and debug builds the test one
-const LIVE_START_NOTICE: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-live/start_notice.json"
-const TEST_START_NOTICE: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-test/start_notice.json"
+const LIVE_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-live/start_screen.json"
+const TEST_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-test/start_screen.json"
 const DOWNLOAD_TIMEOUT: float = 10.0
 
-const SAVED_START_NOTICE: String = "user://start_notice.json"
+const SAVED_START_SCREEN: String = "user://start_screen.json"
 
 #font and sizes of StartNoticeLabel and StartNoticeUrl in start_screen.tscn, keep them the same
 const START_NOTICE_FONT: Font = preload("res://!project/assets/fonts/LiberationSans-Bold.ttf")
@@ -38,14 +38,14 @@ var start_notice: Dictionary = {}
 func _ready() -> void:
 	if OS.has_feature("web"): return
 
-	if FileAccess.file_exists(SAVED_START_NOTICE):
-		start_notice = _parse_start_notice(FileAccess.get_file_as_string(SAVED_START_NOTICE))
+	if FileAccess.file_exists(SAVED_START_SCREEN):
+		start_notice = _parse_start_notice(FileAccess.get_file_as_string(SAVED_START_SCREEN))
 
 	var start_notice_request: HTTPRequest = HTTPRequest.new()
 	start_notice_request.timeout = DOWNLOAD_TIMEOUT
 	add_child(start_notice_request)
 	start_notice_request.request_completed.connect(_on_request_completed)
-	start_notice_request.request(TEST_START_NOTICE if OS.is_debug_build() else LIVE_START_NOTICE)
+	start_notice_request.request(TEST_START_SCREEN if OS.is_debug_build() else LIVE_START_SCREEN)
 
 #FUNCTIONS
 #███████╗██╗   ██╗███╗   ██╗ ██████╗████████╗██╗ ██████╗ ███╗   ██╗███████╗
@@ -63,7 +63,7 @@ func _on_request_completed(_fetch_result: int, response_code: int, _server_heade
 	if hosted_start_notice.is_empty() or hosted_start_notice == start_notice: return
 
 	start_notice = hosted_start_notice
-	var saved_start_notice_file: FileAccess = FileAccess.open(SAVED_START_NOTICE, FileAccess.WRITE)
+	var saved_start_notice_file: FileAccess = FileAccess.open(SAVED_START_SCREEN, FileAccess.WRITE)
 	if saved_start_notice_file: saved_start_notice_file.store_string(JSON.stringify(start_notice))
 	Signals.start_notice_changed.emit()
 
