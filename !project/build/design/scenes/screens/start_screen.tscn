@@ -468,6 +468,30 @@ stream = ExtResource("15_team_alert_sound")
 unique_name_in_owner = true
 layout_mode = 1
 
+[node name="ThemeNoticeLabel" type="Label" parent="." unique_id=1116105731]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.3
+anchor_top = 0.5388889
+anchor_right = 0.3
+anchor_bottom = 0.5388889
+offset_left = -497.5
+offset_top = -106.5
+offset_right = 497.5
+offset_bottom = -106.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.496, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 30
+text = "ПОГЛЕДАЈТЕ ИНТЕРНЕТ ВЕРЗИЈА ЈЕР ЈЕ НАЈАЖУРНИЈА,
+ПОШТО ПЛАТФОРМЕ ЗА ДИСТРИБУЦИЈУ НАМЕЋУ ОГРАНИЧЕЊА:"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="MenuOptionButton" type="Button" parent="." unique_id=120688566]
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_start_fill")

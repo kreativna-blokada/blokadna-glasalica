@@ -30,6 +30,8 @@ const _SEARCH_MOMENT_ITERATIONS: int = 16
 const _ROW_COUNT: int = 5
 #index in Literals.THEME_CAPTIONS of the theme the start screen opens with, СТУДЕНТ
 const _DEFAULT_THEME_INDEX: int = 5
+#bundled start screen texts, its themes hold the ThemeNoticeLabel title and content in Literals.THEME_CAPTIONS order
+const _START_SCREEN_TEXTS: String = "res://!project/dialogues/start_screen.json"
 #px the IT and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
 #seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
@@ -96,6 +98,8 @@ var _name_glitch_animation: Tween
 var _arrow_switch_moment: int = 0
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
 var _theme_index: int = _DEFAULT_THEME_INDEX
+#{title, content} of each theme read from _START_SCREEN_TEXTS, empty if the file can not be read
+var _theme_notices: Array = []
 #player id shown after the ИНДЕКС word, fully or still unveiling
 var _is_player_id_shown: bool = false
 var _player_id_unveiling_animation: Tween
@@ -133,6 +137,7 @@ var _updating_dots_animation: Tween
 @onready var left_side_mask: TextureRect = $BallotBoxSelection/LeftSideMask
 @onready var right_side_mask: TextureRect = $BallotBoxSelection/RightSideMask
 @onready var info_label: Label = %InfoLabel
+@onready var theme_notice_label: Label = %ThemeNoticeLabel
 @onready var team_label: RichTextLabel = %TeamLabel
 @onready var id_label: Label = %IdLabel
 @onready var id_reveal_button: Button = %IdRevealButton
@@ -165,6 +170,8 @@ func _ready() -> void:
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
 	_show_start_notice()
+	_load_theme_notices()
+	_show_theme_notice()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
@@ -448,6 +455,7 @@ func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	SoundManager.play_stinger(Globals.Sound.MenuSelect)
 	if _menu_choice == Globals.MainMenu.Themes:
 		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
+		_show_theme_notice()
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -472,7 +480,7 @@ func _on_throne_dismissed() -> void:
 	slogan_label.show()
 	_show_start_notice()
 
-#signal Signals.menu_option_selected => shows the hint for the menu option the ballot card has ticked; the team row shows TeamLabel in place of the hidden MenuOptionButton and InfoLabel
+#signal Signals.menu_option_selected => shows the hint for the menu option the ballot card has ticked, and the theme notice only on the themes row; the team row shows TeamLabel in place of the hidden MenuOptionButton and InfoLabel
 func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 	#letting the card go on the row already chosen picks nothing new
 	if menu_option != _menu_choice: SoundManager.play_stinger(Globals.Sound.MenuSelect)
@@ -486,6 +494,7 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
 	left_arrow.visible = is_selector_chosen
 	right_arrow.visible = is_selector_chosen
+	theme_notice_label.visible = menu_option == Globals.MainMenu.Themes
 	_show_button_caption()
 	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
 	if not is_team_chosen: thrones.clear()
@@ -503,6 +512,36 @@ func _show_start_notice() -> void:
 	start_notice_label.text = StartScreenManager.start_notice.notice
 	start_notice_url.text = StartScreenManager.start_notice.url
 	start_notice_url.uri = StartScreenManager.start_notice.url
+
+#reads the theme titles and contents from the bundled start screen texts
+func _load_theme_notices() -> void:
+	var start_screen_texts: Variant = JSON.parse_string(FileAccess.get_file_as_string(_START_SCREEN_TEXTS))
+	if start_screen_texts is Dictionary and start_screen_texts.get("themes") is Array:
+		_theme_notices = start_screen_texts.themes
+
+#shows on ThemeNoticeLabel the title of the theme shown on the themes row, its content in the second row
+func _show_theme_notice() -> void:
+	if _theme_index >= _theme_notices.size(): return
+
+	var theme_notice: Dictionary = _theme_notices[_theme_index]
+	theme_notice_label.text = "%s\n%s" % [theme_notice.title, _split_into_even_rows(theme_notice.content)]
+
+#splits the description into two rows at the space that leaves them closest in width
+func _split_into_even_rows(description: String) -> String:
+	var label_font: Font = theme_notice_label.get_theme_font(&"font")
+	var font_size: int = theme_notice_label.get_theme_font_size(&"font_size")
+	var words: PackedStringArray = description.split(" ")
+	var even_rows: String = description
+	var narrowest_width: float = INF
+
+	for split_index: int in range(1, words.size()):
+		var first_row: String = " ".join(words.slice(0, split_index))
+		var second_row: String = " ".join(words.slice(split_index))
+		var wider_width: float = maxf(label_font.get_string_size(first_row, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, label_font.get_string_size(second_row, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		if wider_width < narrowest_width:
+			narrowest_width = wider_width
+			even_rows = "%s\n%s" % [first_row, second_row]
+	return even_rows
 
 #hint for the menu option; on web the starting hint leaves out shaking the phone
 func _get_menu_description(menu_option: Globals.MainMenu) -> String:
