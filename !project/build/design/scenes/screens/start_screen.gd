@@ -30,8 +30,6 @@ const _SEARCH_MOMENT_ITERATIONS: int = 16
 const _ROW_COUNT: int = 5
 #index in Literals.THEME_CAPTIONS of the theme the start screen opens with, СТУДЕНТ
 const _DEFAULT_THEME_INDEX: int = 5
-#bundled start screen texts, its themes hold the ThemeNoticeLabel title and content in Literals.THEME_CAPTIONS order
-const _START_SCREEN_TEXTS: String = "res://!project/dialogues/start_screen.json"
 #px the IT and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
 #seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
@@ -98,8 +96,6 @@ var _name_glitch_animation: Tween
 var _arrow_switch_moment: int = 0
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
 var _theme_index: int = _DEFAULT_THEME_INDEX
-#{title, content} of each theme read from _START_SCREEN_TEXTS, empty if the file can not be read
-var _theme_notices: Array = []
 #player id shown after the ИНДЕКС word, fully or still unveiling
 var _is_player_id_shown: bool = false
 var _player_id_unveiling_animation: Tween
@@ -170,7 +166,6 @@ func _ready() -> void:
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
 	_show_start_notice()
-	_load_theme_notices()
 	_show_theme_notice()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
@@ -189,6 +184,7 @@ func _ready() -> void:
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
 	Signals.start_notice_changed.connect(_show_start_notice)
+	Signals.start_notice_changed.connect(_show_theme_notice)
 	art_update_button.visibility_changed.connect(_switch_art_update_view)
 	art_update_button.visibility_changed.connect(_switch_art_update_label)
 	art_update_button.pressed.connect(_switch_art_update_label)
@@ -513,17 +509,11 @@ func _show_start_notice() -> void:
 	start_notice_url.text = StartScreenManager.start_notice.url
 	start_notice_url.uri = StartScreenManager.start_notice.url
 
-#reads the theme titles and contents from the bundled start screen texts
-func _load_theme_notices() -> void:
-	var start_screen_texts: Variant = JSON.parse_string(FileAccess.get_file_as_string(_START_SCREEN_TEXTS))
-	if start_screen_texts is Dictionary and start_screen_texts.get("themes") is Array:
-		_theme_notices = start_screen_texts.themes
-
 #shows on ThemeNoticeLabel the title of the theme shown on the themes row, its content in the second row
 func _show_theme_notice() -> void:
-	if _theme_index >= _theme_notices.size(): return
+	if _theme_index >= StartScreenManager.theme_notices.size(): return
 
-	var theme_notice: Dictionary = _theme_notices[_theme_index]
+	var theme_notice: Dictionary = StartScreenManager.theme_notices[_theme_index]
 	theme_notice_label.text = "%s\n%s" % [theme_notice.title, _split_into_even_rows(theme_notice.content)]
 
 #splits the description into two rows at the space that leaves them closest in width
