@@ -30,6 +30,18 @@ const _SEARCH_MOMENT_ITERATIONS: int = 16
 const _ROW_COUNT: int = 5
 #index in Literals.THEME_CAPTIONS of the theme the start screen opens with, СТУДЕНТ
 const _DEFAULT_THEME_INDEX: int = 5
+#ThemeNoticeLabel text colour per theme, in arrow order; themes 1-5 past sepia, 6 present a stronger #7E0000 menu red, 7-9 future violet, all as deep as the menu red
+const _THEME_DESCRIPTION_COLORS: Array[Color] = [
+	Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"),
+	Color("#A80000"),
+	Color("#5E007E"), Color("#5E007E"), Color("#5E007E"),
+]
+#MenuOptionButton and arrow fill per theme while the themes row is ticked, a faint tint of the description colour
+const _THEME_BUTTON_COLORS: Array[Color] = [
+	Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"),
+	Color("#ECD9D9"),
+	Color("#E7D9EC"), Color("#E7D9EC"), Color("#E7D9EC"),
+]
 #px the IT and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
 #seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
@@ -96,6 +108,10 @@ var _name_glitch_animation: Tween
 var _arrow_switch_moment: int = 0
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
 var _theme_index: int = _DEFAULT_THEME_INDEX
+#MenuOptionButton style box from the scene, worn on every row but the themes row
+var _rest_button_style: StyleBox
+#copy of the scene style box, filled with the shown theme's colour on the themes row
+var _theme_button_style: StyleBoxFlat
 #player id shown after the ИНДЕКС word, fully or still unveiling
 var _is_player_id_shown: bool = false
 var _player_id_unveiling_animation: Tween
@@ -162,6 +178,8 @@ func _ready() -> void:
 	_rest_slogan_offset = jumper.position.y
 	_rest_click_caption = click_counter_label.text
 	_rest_click_fontsize = click_counter_label.get_theme_font_size(&"font_size")
+	_rest_button_style = menu_option_button.get_theme_stylebox(&"normal")
+	_theme_button_style = _rest_button_style.duplicate()
 	info_label.text = _get_menu_description(_menu_choice)
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
@@ -509,8 +527,9 @@ func _show_start_notice() -> void:
 	start_notice_url.text = StartScreenManager.start_notice.url
 	start_notice_url.uri = StartScreenManager.start_notice.url
 
-#shows on ThemeNoticeLabel the title of the theme shown on the themes row, its content in the second row
+#shows on ThemeNoticeLabel, in the theme's colour, the title of the theme shown on the themes row, its content in the second row
 func _show_theme_notice() -> void:
+	theme_notice_label.add_theme_color_override(&"font_color", _THEME_DESCRIPTION_COLORS[_theme_index])
 	if _theme_index >= StartScreenManager.theme_notices.size(): return
 
 	var theme_notice: Dictionary = StartScreenManager.theme_notices[_theme_index]
@@ -745,6 +764,7 @@ func _hide_start_screen_choices() -> void:
 
 #shows on ClickCounterLabel the chosen difficulty or theme while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
 func _show_button_caption() -> void:
+	_paint_menu_option_button()
 	if _menu_choice == Globals.MainMenu.Leaderboard:
 		click_counter_label.text = Literals.LEADERBOARD_BUTTON_CAPTION
 		click_counter_label.add_theme_font_size_override(&"font_size", _rest_click_fontsize)
@@ -761,6 +781,20 @@ func _show_button_caption() -> void:
 		var click_font_sizes: Array = Configs.Shake["click_font_sizes"]
 		click_counter_label.text = str(Configs.Shake["click_count"])
 		click_counter_label.add_theme_font_size_override(&"font_size", click_font_sizes[mini(_click_count, click_font_sizes.size()) - 1])
+
+#fills MenuOptionButton and both arrows with the shown theme's colour while the themes row is ticked, with the scene fill on every other row
+func _paint_menu_option_button() -> void:
+	var is_theme_chosen: bool = _menu_choice == Globals.MainMenu.Themes
+	_theme_button_style.bg_color = _THEME_BUTTON_COLORS[_theme_index]
+	var button_style: StyleBox = _theme_button_style if is_theme_chosen else _rest_button_style
+
+	for button_state: StringName in [&"normal", &"pressed", &"hover"]:
+		menu_option_button.add_theme_stylebox_override(button_state, button_style)
+
+	#the arrow box picture is white inside, tinting it colours the inside
+	var arrow_tint: Color = _THEME_BUTTON_COLORS[_theme_index] if is_theme_chosen else Color.WHITE
+	for arrow: Control in [left_arrow, right_arrow]:
+		(arrow.get_node(^"Background") as CanvasItem).self_modulate = arrow_tint
 
 #shows or hides the words on the left and right box sides, kept hidden while the hand hint plays
 func _show_side_words(is_shown: bool) -> void:
