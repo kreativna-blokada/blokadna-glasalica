@@ -18,6 +18,12 @@ const BUILTIN_DIALOGUES: String = "res://!project/dialogues/dialogues_content.bi
 const DIALOGUES_ETAG: String = "user://dialogues_content.etag"
 const DIALOGUES_CACHE: String = "user://dialogues_content.bin"
 
+#the same files of every theme but theme 6, the default one above; filled with the theme number
+const THEMED_HOSTED_DIALOGUES: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/dialogues/themes/theme-%d/dialogues_content.bin"
+const THEMED_BUILTIN_DIALOGUES: String = "res://!project/dialogues/themes/theme-%d/dialogues_content.bin"
+const THEMED_DIALOGUES_ETAG: String = "user://themes/theme-%d/dialogues_content.etag"
+const THEMED_DIALOGUES_CACHE: String = "user://themes/theme-%d/dialogues_content.bin"
+
 #dialogue ids are the source file names: voter_{topic}_dialog_{personality}_{variant}
 const DIALOGUE_ID_FORMAT: String = "^voter_(?<topic>.+?)_dialog_(?<personality>.+)_(?<variant>\\d+)$"
 #dialogue node field; from this app version on, and on web, the node is skipped, e.g. an update notice
@@ -30,6 +36,8 @@ var _fetched_dialogues_url: String = ""
 var _active_dialogues_version: int = -1
 var _active_dialogues: Dictionary = {}
 var _dialogue_variants: Dictionary = {}
+#downloaded content that arrived during a game, taken once the game is left
+var _pending_dialogues: Dictionary = {}
 
 #CALLBACKS
 # ██████╗ █████╗ ██╗     ██╗     ██████╗  █████╗  ██████╗██╗  ██╗███████╗
@@ -42,6 +50,24 @@ var _dialogue_variants: Dictionary = {}
 func _ready() -> void:
 	_load_offline_dialogues()
 	_fetch_online_dialogues()
+	Signals.theme_changed.connect(_on_theme_changed)
+	Signals.scene_switched.connect(_on_scene_switched)
+
+#signal Signals.theme_changed => drops the download under way and takes the chosen theme's content
+func _on_theme_changed(_theme_index: int) -> void:
+	if _fetch_dialogues != null:
+		_fetch_dialogues.cancel_request()
+		_dispose_fetch_request()
+	_pending_dialogues = {}
+	_load_offline_dialogues()
+	_fetch_online_dialogues()
+
+#signal Signals.scene_switched => takes the content downloaded during the game once the game is left
+func _on_scene_switched(switched_scene: Node) -> void:
+	if switched_scene is Game or _pending_dialogues.is_empty(): return
+
+	_set_active_dialogues(_pending_dialogues)
+	_pending_dialogues = {}
 
 #FUNCTIONS
 #███████╗██╗   ██╗███╗   ██╗ ██████╗████████╗██╗ ██████╗ ███╗   ██╗███████╗
@@ -128,18 +154,31 @@ func _index_dialogue_variants() -> void:
 		var topic_dialogues: Array = personality_topics.get_or_add(match_id.get_string("topic"), [])
 		topic_dialogues.append(dialogue_id)
 
-#loads built-in content, then the cached downloaded content if it is not older
+#loads the chosen theme's built-in content, then its cached downloaded content if it is not older; a theme without valid content falls back to the default one
 func _load_offline_dialogues() -> void:
-	if not FileAccess.file_exists(BUILTIN_DIALOGUES):
-		push_error("DialoguesManager._load_offline_dialogues: missing built-in content at %s" % BUILTIN_DIALOGUES)
+	_active_dialogues_version = -1
+	_active_dialogues = {}
+	_load_stored_dialogues(_get_builtin_path(), _get_cache_path())
+	if _active_dialogues.is_empty() and not ThemesManager.is_default_theme():
+		push_warning("DialoguesManager._load_offline_dialogues: theme %d has no valid content, default one used" % ThemesManager.get_theme_number())
+		_load_stored_dialogues(BUILTIN_DIALOGUES, DIALOGUES_CACHE)
+		#the default content counts its versions apart, so the theme's own download is always taken
+		_active_dialogues_version = -1
+	_index_dialogue_variants()
+
+#loads the built-in content, then the cached content if it is not older
+func _load_stored_dialogues(builtin_path: String, cache_path: String) -> void:
+	if not FileAccess.file_exists(builtin_path):
+		push_error("DialoguesManager._load_stored_dialogues: missing built-in content at %s" % builtin_path)
 	else:
-		_set_active_dialogues(_parse_scrambled_dialogues(FileAccess.get_file_as_bytes(BUILTIN_DIALOGUES)))
+		_set_active_dialogues(_parse_scrambled_dialogues(FileAccess.get_file_as_bytes(builtin_path)))
 
-	if FileAccess.file_exists(DIALOGUES_CACHE):
-		_set_active_dialogues(_parse_scrambled_dialogues(FileAccess.get_file_as_bytes(DIALOGUES_CACHE)))
+	if FileAccess.file_exists(cache_path):
+		_set_active_dialogues(_parse_scrambled_dialogues(FileAccess.get_file_as_bytes(cache_path)))
 
-#starts downloading the hosted content from the given location; sends the cached etag only to the current one
-func _fetch_online_dialogues(hosted_dialogues_url: String = HOSTED_DIALOGUES) -> void:
+#starts downloading the hosted content from the given location, the chosen theme's one when none is given; sends the cached etag only to the chosen theme's one
+func _fetch_online_dialogues(hosted_dialogues_url: String = "") -> void:
+	if hosted_dialogues_url.is_empty(): hosted_dialogues_url = _get_hosted_url()
 	_fetched_dialogues_url = hosted_dialogues_url
 	_fetch_dialogues = HTTPRequest.new()
 	_fetch_dialogues.timeout = DOWNLOAD_TIMEOUT
@@ -148,15 +187,15 @@ func _fetch_online_dialogues(hosted_dialogues_url: String = HOSTED_DIALOGUES) ->
 
 	var request_headers: PackedStringArray = PackedStringArray()
 	#on web the browser cache revalidates by itself; a custom header would force a CORS preflight
-	if hosted_dialogues_url == HOSTED_DIALOGUES and not OS.has_feature("web") and FileAccess.file_exists(DIALOGUES_ETAG) and FileAccess.file_exists(DIALOGUES_CACHE):
-		request_headers.append("If-None-Match: " + FileAccess.get_file_as_string(DIALOGUES_ETAG))
+	if hosted_dialogues_url == _get_hosted_url() and not OS.has_feature("web") and FileAccess.file_exists(_get_etag_path()) and FileAccess.file_exists(_get_cache_path()):
+		request_headers.append("If-None-Match: " + FileAccess.get_file_as_string(_get_etag_path()))
 
 	var request_error: Error = _fetch_dialogues.request(hosted_dialogues_url, request_headers)
 	if request_error != OK:
 		push_warning("DialoguesManager._fetch_online_dialogues: request failed to start (%s)" % error_string(request_error))
 		_dispose_fetch_request()
 
-#signal HTTPRequest.request_completed => uses and caches valid newer content; 304 or failure keeps the current one
+#signal HTTPRequest.request_completed => uses and caches valid newer content, during a game only once it is left; 304 or failure keeps the current one
 func _on_request_completed(fetch_result: int, response_code: int, server_headers: PackedStringArray, server_body: PackedByteArray) -> void:
 	_dispose_fetch_request()
 
@@ -171,10 +210,15 @@ func _on_request_completed(fetch_result: int, response_code: int, server_headers
 		push_warning("DialoguesManager._on_request_completed: downloaded content is invalid, ignored")
 		return
 
-	if not _set_active_dialogues(dialogues_content):
+	#a running game keeps the content its voters were given
+	if ScreenManager.current_scene is Game:
+		if dialogues_content.version < _active_dialogues_version:
+			return
+		_pending_dialogues = dialogues_content
+	elif not _set_active_dialogues(dialogues_content):
 		return
 	_save_dialogues(server_body)
-	if _fetched_dialogues_url != HOSTED_DIALOGUES:
+	if _fetched_dialogues_url != _get_hosted_url():
 		return
 	for server_header in server_headers:
 		if server_header.to_lower().begins_with("etag:"):
@@ -212,18 +256,36 @@ func _parse_scrambled_dialogues(downloaded_dialogues: PackedByteArray) -> Dictio
 
 	return {"version": int(parsed_dialogues.get("version", 0)), "dialogues": parsed_dialogues.dialogues}
 
-#writes the downloaded scrambled content to the user cache
+#writes the downloaded scrambled content to the chosen theme's user cache
 func _save_dialogues(scrambled_dialogues: PackedByteArray) -> void:
-	var dialogues_cache_file: FileAccess = FileAccess.open(DIALOGUES_CACHE, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(_get_cache_path().get_base_dir())
+	var dialogues_cache_file: FileAccess = FileAccess.open(_get_cache_path(), FileAccess.WRITE)
 	if dialogues_cache_file == null:
-		push_warning("DialoguesManager._save_dialogues: cannot write %s (%s)" % [DIALOGUES_CACHE, error_string(FileAccess.get_open_error())])
+		push_warning("DialoguesManager._save_dialogues: cannot write %s (%s)" % [_get_cache_path(), error_string(FileAccess.get_open_error())])
 		return
 	dialogues_cache_file.store_buffer(scrambled_dialogues)
 
-#writes the etag of the cached content, used to skip unchanged downloads
+#writes the etag of the chosen theme's cached content, used to skip unchanged downloads
 func _save_etag(etag_value: String) -> void:
-	var etag_cache_file: FileAccess = FileAccess.open(DIALOGUES_ETAG, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(_get_etag_path().get_base_dir())
+	var etag_cache_file: FileAccess = FileAccess.open(_get_etag_path(), FileAccess.WRITE)
 	if etag_cache_file == null:
-		push_warning("DialoguesManager._save_etag: cannot write %s (%s)" % [DIALOGUES_ETAG, error_string(FileAccess.get_open_error())])
+		push_warning("DialoguesManager._save_etag: cannot write %s (%s)" % [_get_etag_path(), error_string(FileAccess.get_open_error())])
 		return
 	etag_cache_file.store_string(etag_value)
+
+#hosted content of the chosen theme, the default one for theme 6
+func _get_hosted_url() -> String:
+	return HOSTED_DIALOGUES if ThemesManager.is_default_theme() else THEMED_HOSTED_DIALOGUES % ThemesManager.get_theme_number()
+
+#built-in content of the chosen theme, the default one for theme 6
+func _get_builtin_path() -> String:
+	return BUILTIN_DIALOGUES if ThemesManager.is_default_theme() else THEMED_BUILTIN_DIALOGUES % ThemesManager.get_theme_number()
+
+#cached content of the chosen theme, the default one for theme 6
+func _get_cache_path() -> String:
+	return DIALOGUES_CACHE if ThemesManager.is_default_theme() else THEMED_DIALOGUES_CACHE % ThemesManager.get_theme_number()
+
+#etag of the chosen theme's cached content, the default one for theme 6
+func _get_etag_path() -> String:
+	return DIALOGUES_ETAG if ThemesManager.is_default_theme() else THEMED_DIALOGUES_ETAG % ThemesManager.get_theme_number()
