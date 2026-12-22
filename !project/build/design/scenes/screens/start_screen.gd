@@ -28,8 +28,6 @@ const _ROW_TICK_SPACING: float = 0.64
 const _SEARCH_MOMENT_ITERATIONS: int = 16
 #rows on the card, ticked one after another as the ballot goes down the slot
 const _ROW_COUNT: int = 5
-#index in Literals.THEME_CAPTIONS of the theme the start screen opens with, СТУДЕНТ
-const _DEFAULT_THEME_INDEX: int = 5
 #ThemeNoticeLabel text colour per theme, in arrow order; themes 1-5 past sepia, 6 present a stronger #7E0000 menu red, 7-9 future violet, all as deep as the menu red
 const _THEME_DESCRIPTION_COLORS: Array[Color] = [
 	Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"),
@@ -107,7 +105,7 @@ var _name_glitch_animation: Tween
 #ms tick of the latest difficulty switch, arrow taps closer than Configs.MenuDifficulty["tap_debounce"] to it are ignored
 var _arrow_switch_moment: int = 0
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
-var _theme_index: int = _DEFAULT_THEME_INDEX
+var _theme_index: int = ThemesManager.get_theme_index()
 #MenuOptionButton style box from the scene, worn on every row but the themes row
 var _rest_button_style: StyleBox
 #copy of the scene style box, filled with the shown theme's colour on the themes row
@@ -900,9 +898,10 @@ static func is_game_scheduled(game_number: int, play_numbers: Array) -> bool:
 	if game_number <= last_number: return play_numbers.has(game_number)
 	return game_number % last_number == 0
 
-#starts the game through GameManager so it switches to the main game screen
+#makes the stepped theme the chosen one and starts the game through GameManager so it switches to the main game screen
 func _start_game() -> void:
 	_is_starting = true
+	ThemesManager.choose_theme(_theme_index)
 	_game_start_count = _wrap_game_start_count(_game_start_count + 1)
 	_save_game_start_count()
 
