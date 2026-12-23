@@ -720,15 +720,20 @@ func _wait_for_art_update() -> void:
 	while art_update_button.visible and art_update_button.disabled:
 		await art_update_button.visibility_changed
 
-#stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, otherwise once the jump sound finishes this last play, started here if already silent
+#stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, which plays on its scheduled games and on a theme change; otherwise the game loads behind it and starts once the jump sound finishes this last play, started here if already silent
 func _finish_start_sequence() -> void:
 	_is_starting = true
 	await _wait_for_art_update()
 
+	#compared before choose_theme() saves the shown theme
+	var is_theme_changed: bool = _theme_index != ThemesManager.get_theme_index()
 	#games without the matrix rain, and debug builds with skip_intro ticked, go straight to the game
-	if not _is_matrix_scheduled() or (skip_intro and OS.is_debug_build()):
+	if not (_is_matrix_scheduled() or is_theme_changed) or (skip_intro and OS.is_debug_build()):
 		_start_game()
 		return
+
+	ThemesManager.choose_theme(_theme_index)
+	ScreenManager.load_in_background(Globals.Scenes[Globals.Scene.Game]["path"], ThemesManager.get_game_art_paths())
 
 	_shake_done = true
 	menu_option_button.disabled = true
@@ -799,7 +804,7 @@ func _show_side_words(is_shown: bool) -> void:
 	left_side_mask.visible = is_shown
 	right_side_mask.visible = is_shown
 
-#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game
+#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game once it is loaded
 func _play_countdown() -> void:
 	var digits_material: ShaderMaterial = digits_overlay.material as ShaderMaterial
 	var digit_durations: Array = Configs.Shake["digit_durations"]
@@ -811,7 +816,17 @@ func _play_countdown() -> void:
 		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
 		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
 		countdown_tween.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
-	countdown_tween.tween_callback(_start_game)
+	countdown_tween.tween_callback(_start_loaded_game)
+
+#keeps the matrix rain on screen until the game is loaded behind it, then starts the game
+func _start_loaded_game() -> void:
+	if ScreenManager.is_loading():
+		digits_overlay.hide()
+	while ScreenManager.is_loading():
+		await get_tree().process_frame
+
+	ThemesManager.keep_default_art(ScreenManager.get_failed_paths())
+	_start_game()
 
 #no-op on mobile and in release builds, hardware sensors take over there
 #Up/Down arrow held = phone moved up/down

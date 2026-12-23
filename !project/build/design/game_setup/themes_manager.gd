@@ -96,6 +96,29 @@ func get_themed_path(art_path: String) -> String:
 	_themed_paths[art_path] = themed_path if ResourceLoader.exists(themed_path, "Texture2D") else art_path
 	return _themed_paths[art_path]
 
+#returns the paths of the chosen theme's art to load ahead of the game: the portraits and, unless it is theme 6, its room; the game scene brings the default room itself
+#voters are left out as all of them at once take too much memory, each one loads when it first appears
+func get_game_art_paths() -> Array[String]:
+	var art_paths: Array[String] = [get_themed_path(Globals.Portraits["atlas"])]
+	if is_default_theme(): return art_paths
+
+	var voter_paths: Array[String] = []
+	for voter_entry: Dictionary in Globals.VoterFactory.values():
+		voter_paths.append(get_themed_path(voter_entry["Texture2D"]))
+
+	var themed_directory: String = THEMED_ART_FORMAT % get_theme_number()
+	for art_file: String in ResourceLoader.list_directory(themed_directory):
+		var themed_path: String = themed_directory + art_file
+		if not voter_paths.has(themed_path) and ResourceLoader.exists(themed_path, "Texture2D"):
+			art_paths.append(themed_path)
+	return art_paths
+
+#shows the default art in place of the themed copies that failed to load
+func keep_default_art(failed_paths: Array[String]) -> void:
+	for art_path: String in _themed_paths:
+		if _themed_paths[art_path] in failed_paths:
+			_themed_paths[art_path] = art_path
+
 #returns the chosen theme's texture for the default art, or null when there is no copy or it fails to load
 func _get_themed_texture(art_path: String) -> Texture2D:
 	if _themed_textures.has(art_path): return _themed_textures[art_path]
