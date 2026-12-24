@@ -12,18 +12,18 @@ One theme = 10 sessions. Each session gets at most 10 files: 3 documents and up 
 
 ## Progress
 
-| # | Session | Files | Needs | Theme 1 | Theme 2 | Theme 3 | Theme 4 | Theme 5 |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Place | 8 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 2 | Hosts at work tables | 8 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 3 | Shared things and empty tables | 8 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 4 | Visitors: men | 10 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 5 | Visitors: women with long hair | 9 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 6 | Visitors: worker and women with short hair | 6 | - | [ ] | [ ] | [ ] | [x] | [x] |
-| 7 | Faces: row 1 | 10 | 4, 6 | [ ] | [ ] | [ ] | [x] | [x] |
-| 8 | Faces: row 2 | 10 | 4, 5, 7 | [ ] | [ ] | [ ] | [x] | [x] |
-| 9 | Faces: row 3 | 10 | 2, 5, 6, 8 | [ ] | [ ] | [ ] | [x] | [x] |
-| 10 | Faces: row 4 | 7 | 2, 9 | [ ] | [ ] | [ ] | [x] | [x] |
+| # | Session | Files | Needs | Theme 1 | Theme 2 | Theme 3 | Theme 4 | Theme 5 | Theme 7 | Theme 8 | Theme 9 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Place | 8 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 2 | Hosts at work tables | 8 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 3 | Shared things and empty tables | 8 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 4 | Visitors: men | 10 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 5 | Visitors: women with long hair | 9 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 6 | Visitors: worker and women with short hair | 6 | - | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 7 | Faces: row 1 | 10 | 4, 6 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 8 | Faces: row 2 | 10 | 4, 5, 7 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 9 | Faces: row 3 | 10 | 2, 5, 6, 8 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
+| 10 | Faces: row 4 | 7 | 2, 9 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] | [x] |
 
 - Theme 6 is today, the default look, and needs no sessions.
 

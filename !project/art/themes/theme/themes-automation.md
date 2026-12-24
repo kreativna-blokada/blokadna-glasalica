@@ -1,6 +1,6 @@
 # Theme automation
 
-Everything a CLI tool needs to produce a finished theme without manual copying. Collected from the work on themes 1 to 4.
+Everything a CLI tool needs to produce a finished theme without manual copying. Collected from the work on themes 1 to 5 and 7 to 9.
 Open theme: 3. `N` is the theme number, `SS` the session number. All paths start at `!project/art/themes/`.
 
 ## 1. Rules
@@ -33,11 +33,11 @@ Open theme: 3. `N` is the theme number, `SS` the session number. All paths start
 
 `WORK` is `~/Desktop/theme-N-work/`, outside the project. `portraits.png` is in `portraits/` everywhere except `WORK/raw/`, where it is directly in the folder.
 
-Themes 1, 2, 4 and 5 are finished and already in this layout.
+Themes 1, 2, 4, 5, 7, 8 and 9 are finished and already in this layout.
 
 **Theme 3:** all 32 images are generated, but `output/` still holds them raw: not scaled, checked or repaired (section 10, steps 3-6).
 
-**Themes 6-9:** same layout, not processed yet. In theme 6 the images in `source/` are symlinks to the originals.
+**Theme 6:** same layout, not processed yet. The images in `source/` are symlinks to the originals.
 
 ## 3. Sessions
 
@@ -66,7 +66,7 @@ Attach the 3 documents and the images below, at most 10 files. Send the prompt f
 The generator returns names such as `Gemini_Generated_Image_<id>.png`, ` (1).png`, ` (2).png`, sometimes a `.jpeg`.
 
 1. Match every image to its original by looking at it: subject, hair colour, clothing colour, direction. The number in the name is not reliable; the order differed from the prompt in session 03.
-2. Rename to the original's name. Convert a `.jpeg` to PNG (background came back as JPEG in themes 1, 2 and 4).
+2. Rename to the original's name. Convert a `.jpeg` to PNG (background came back as JPEG in themes 1, 2, 4 and 7).
 3. Compare checksums. In both themes a sheet was downloaded twice, and in theme 2 this hid that `female_blonde_lilac_skirt.png` was missing.
 4. Count: every name under REDRAW must exist exactly once. Request only what is missing, in the same chat:
 
@@ -144,7 +144,7 @@ Not faults: a taller hat, wider cloak, stool without a backrest, narrower plant,
 | Short-haired women, theme 1 | row 5 |
 | male-cap, theme 1 | followed male-blue's walk instead of its own, up to 10 px off |
 | Session 06, theme 2 | none |
-| All 16 sheets, themes 4 and 5 | none: the direction table in the prompts works, keep it |
+| All 16 sheets, themes 4, 5 and 7 | none: the direction table in the prompts works, keep it |
 
 Repair from the theme's own correct frames, never from originals:
 - Rows 1 and 3 mirror each other, and so do rows 2 and 4. Rebuild a wrong row by mirroring its correct partner frame by frame.
@@ -159,7 +159,8 @@ Repair from the theme's own correct frames, never from originals:
 | row 5, frame 3 | row 1, frame 3, mirrored | 1, 3 |
 | row 5, frame 4 | row 1, frame 2 | 0, 3 |
 
-- For men, short-haired women and `male-cap`, measure the offsets on the originals first. In `male-cap` the mirrored rows are 19 frames apart in the walk.
+- The offsets for rows 3 and 4 also hold for the seven men, and the whole table holds for the short-haired women (measured in theme 7). The men's row 5 has its own pose: frame 3 = frame 4, mirrored, moved 2, 0, and the other way round.
+- In `male-cap` the mirrored rows are 19 frames apart in the walk and match only roughly. Keep his own rows and repair them in place.
 - The seven men share the same poses, and so do the six long-haired women. A frame can be taken from another one of the group and recoloured, keeping the person's own head.
 
 Also check that a person wears the same in all frames:
@@ -175,14 +176,33 @@ Also check that a person wears the same in all frames:
 - Glasses came back although the prompt forbids them (theme 5: yellow in nearly all front frames, also green, blue, red).
 - The worker's sleeves end at the elbow although section 5 says long (theme 5).
 - The neckline changes between frames (theme 5: long-haired women, row 3).
+- Empty frames again (theme 7: row 1, frame 38 in magenta, red and yellow; row 3, frame 38 in magenta).
+- Glasses again (theme 7: blue in most front frames, single frames of green, indigo, violet and yellow).
+- The worker's sleeves end at the elbow again, his face is blank, and his collar is missing in row 3 (theme 7).
+- Lilac and rose sleeves pale from the elbow down again, bare forearm in the standing frames of all eight women, wide dark panel instead of a button strip, blank faces in row 3 (theme 7).
+- Shoes come back light or reddish, and tights end above the ankle with skin below (theme 7).
+- Empty frames again (theme 8: rows 1 and 3, frame 38 in female_shorthair_blonde_lilac_pants).
+- Sunglasses on yellow in all front frames, his black hair brown in row 3, faces that change from frame to frame on violet (theme 8).
+- Skirts of different length: mini or knee length on four of the six long-haired women, and their long shirts ending at the hip (theme 8).
+- The worker's sleeves end at the elbow again and his face is blank (theme 8).
+- Sunglasses on yellow and glasses on violet and magenta again, a beard on blue that comes and goes (theme 9).
+- Closed coats come back open, with a wide gold collar, on violet, magenta and all eight women; the gold hem is missing in front on some sheets (theme 9).
+- Skirts and coats of the six long-haired women too short again, the worker's sleeves end at the elbow again, his boots brown (theme 9).
 
-Repairs that worked in theme 4:
+Repairs that worked in themes 4 and 7:
 - **Faces of a man:** take his one clean head from row 1 and put it in every frame of rows 1 and 3 and frames 3 and 4 of row 5, mirrored where he looks right. Place it by the top and middle of the old head, and remove leftovers of the old chin.
+- **Rows 3 and 4 of men and women:** repair only rows 1 and 2, then build 3 and 4 from them with the offsets above. Collar, button strip, head and sleeves are then equal in all rows.
+- **Any bare or pale sleeve, the worker's included:** the originals have bare forearms in one flat skin colour, so they give the exact arm in every frame. Follow that arm from its upper end: the last 10 px are the hand, everything before them is sleeve. Paint the sleeve in the colour of the top and keep the dark outline.
 - **Pale sleeves, long hair:** rebuild the sheet from the wine red woman with the same hair, recolouring only her jacket. Wine red separates cleanly from skin; rose and lilac do not.
 - **Pale sleeves, short hair:** row 2, frame c = row 4, frame c, mirrored, moved -2, 3.
 - **Empty frame:** the same frame of another man, clothing recoloured, own head.
 - **Scarf from behind:** draw it as one V from shoulder to shoulder, its point 7 px under the hair, hair in front. Copying it from the short-haired women leaves loose white strips.
 - **Feet of female_blonde_lilac_skirt:** in the original, rows 1 and 3, frames 11 to 15, the shoe is cut off and its sole lies in the frame below. A whole shoe there ends 3-5 px lower than the original and is correct.
+- **One clean head for a whole sheet (theme 8, all sheets):** the heads of the originals keep their shape in every frame of a row. Match the original's hair area of the clean frame to that of each frame, and move the head by the same amount.
+- **Six long-haired women at once (theme 8):** repair rows 1 and 2 of the best sheet, build rows 3 to 5 with the offsets above, then recolour only the top for the other colours and put the blonde head on for the blonde women.
+- **Shirt too short (theme 8):** recolour the upper part of the skirt as shirt, keep its folds, and move the hem band down.
+- **Coat open or with a wrong collar (theme 9):** take rows 1 and 3 and frames 3 and 4 of row 5 from a man whose coat is right, recolour coat and trousers, own head. Green separates best from skin, gold and trousers.
+- **Coat and skirt too short (theme 9):** close the front in the colour of the coat, repeat the coat's pixels above the old hem downwards column by column, and draw the hem band at the new end. Stretch the skirt below it, both shoes stay in front.
 - **Apron:** draw it from waist to knee over both thighs, hands stay in front.
 
 `female_blonde_lilac_skirt.png`: the original has shoe pieces spilling into the top of the frames below. Ignore them when measuring, and do not copy them.
@@ -197,9 +217,19 @@ Repairs that worked in theme 4:
 | table3, table4, table5 | wood or stool differs from table1, corners and legs off, papers moved | recolour to table1, correct the corners, extend the legs, move the papers back |
 | door | slopes the same way as door-right (theme 4) | replace it with door-right mirrored |
 | door, door-right, room | handle 13-15 px too low (theme 4) | move the handle, fill the old place from the neighbouring panel |
+| door, door-right | both slope the same way, extra frame on door, handles 8 px too high and 7 px too low (theme 8) | plain leaf from door-right, each column fitted to the original outline, handle in the place of the original, then mirror it |
+| background | dark red mark in the goal net (theme 8) | cover it with the net beside it |
+| portraits | bare arms on green and red, each row spills one line into the next (theme 8) | paint the sleeves, cut at the cell edge |
+| door, door-right | handle on the hinge side and 10 px too high, thick light strip on the wrong side, door with an extra frame (theme 7) | rebuild door-right with a plain leaf and the handle in the place of the original, then mirror it for door |
+| table2, table_spray | blue label on the bottle (theme 7) | cover it with the colour of the glass |
 | room | writing-like marks on the sign and posters (theme 4) | cover them with the paper colour |
 | background | paved strips along both roads turned into grass (theme 4) | fill them with the paving of the paved area, moved by whole slabs |
+| door | same outline and slope as door-right (theme 9) | door-right mirrored |
+| room | floor slabs larger than the original grid, small motifs on the posters (theme 9) | redraw the joints along the tile edges of the original, cover the motifs |
+| background | arc in the corner of the sports field (theme 9) | cover it with the grass beside it |
+| table_spray | writing-like marks on the paper, shirt greyer than in the portrait (theme 9) | paint the paper evenly, recolour the shirt |
 | portraits | clothing colour differs from the figure, one eye without a pupil, dark-haired host grey (theme 4) | recolour to the figure, add the pupil |
+| portraits | male-blue's top nearly black, worker's overalls navy although blue on the figure (theme 7) | recolour to the figure |
 | portraits | host faces with other hair, beard or clothes than at the table; worker with another cap than his figure | match the finished full figure |
 
 ## 9. Check after every session
@@ -212,6 +242,7 @@ Right after each session, before any session that uses its images:
 2. Measure against the originals (section 6) and look at every image, every frame of the sheets, at least 3x enlarged.
 3. Go through the list below. Each line is a fault that really came back.
 4. For a failed image, use the exact repair by script where the list has one. Otherwise request that one image again, once, in the same chat, with the message below. If it fails again, repair it by script from the theme's own images.
+   In theme 7 all ten sessions ran without a check, and the raw images went straight into the game folder: wrong size, `background.jpeg` and a loose `portraits.png` in it, and the `.import` files deleted.
 5. Put each image that passes into `output/`, portraits into `output/portraits/`, and remove the loose raw `output/portraits.png` once its copy in `WORK/raw/` is confirmed.
 6. A session is finished only when all its images pass. Tick it in `theme-sessions.md` and give the user the command for the next session.
 
