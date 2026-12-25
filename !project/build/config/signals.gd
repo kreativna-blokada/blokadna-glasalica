@@ -48,6 +48,10 @@ signal art_update_progressed(downloaded_percent: int)
 @warning_ignore("unused_signal")
 signal art_update_finished(update_result: Globals.ArtUpdate)
 
+#emitted when the pack of a theme not in the build is mounted, so its art can be loaded; theme_number is 1-9
+@warning_ignore("unused_signal")
+signal theme_art_mounted(theme_number: int)
+
 #emitted when a newly downloaded start notice and its url replace the ones in use
 @warning_ignore("unused_signal")
 signal start_notice_changed

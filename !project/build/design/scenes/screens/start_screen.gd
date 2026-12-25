@@ -116,6 +116,8 @@ var _arrow_switch_moment: int = 0
 var _arrow_press_animations: Dictionary[Control, Tween] = {}
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
 var _theme_index: int = ThemesManager.get_theme_index()
+#the shown theme's art could not be had, this game plays theme 6 while the shown one stays saved
+var _is_default_theme_played: bool = false
 #MenuOptionButton style box from the scene, worn on every row but the themes row
 var _rest_button_style: StyleBox
 #copy of the scene style box, filled with the shown theme's colour on the themes row
@@ -257,6 +259,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_is_starting = true
 		await _wait_for_art_update()
+		await _prepare_theme_art()
 		_start_game()
 
 #hides the hand on any press right of the slogan; grabs the card on a vertical drag and emits the ticked row on release; touch only, mouse clicks arrive as emulated touch
@@ -777,19 +780,35 @@ func _wait_for_art_update() -> void:
 	while art_update_button.visible and art_update_button.disabled:
 		await art_update_button.visibility_changed
 
+#makes the shown theme's art loadable before the game starts: from the build or its saved pack, otherwise downloads it while the art update button assembles;
+#offline, after a failure or a cancel a notice says so and the game starts in theme 6; the shown theme stays saved, so the next start tries it again
+func _prepare_theme_art() -> void:
+	_is_default_theme_played = false
+	if ThemesManager.has_theme_art(_theme_index): return
+
+	art_update_button.show_theme_download()
+	var download_result: Globals.ArtUpdate = await ArtManager.download_theme_art(_theme_index + 1)
+	await _wait_for_art_update()
+	if download_result == Globals.ArtUpdate.Updated: return
+
+	ArtManager.show_theme_download_notice(download_result)
+	_is_default_theme_played = true
+
 #stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, which plays on its scheduled games and on a theme change; otherwise the game loads behind it and starts once the jump sound finishes this last play, started here if already silent
 func _finish_start_sequence() -> void:
 	_is_starting = true
 	await _wait_for_art_update()
+	await _prepare_theme_art()
 
 	#compared before choose_theme() saves the shown theme
-	var is_theme_changed: bool = _theme_index != ThemesManager.get_theme_index()
+	var played_theme_index: int = ThemesManager.DEFAULT_THEME_INDEX if _is_default_theme_played else _theme_index
+	var is_theme_changed: bool = played_theme_index != ThemesManager.get_theme_index()
 	#games without the matrix rain, and debug builds with skip_intro ticked, go straight to the game
 	if not (_is_matrix_scheduled() or is_theme_changed) or (skip_intro and OS.is_debug_build()):
 		_start_game()
 		return
 
-	ThemesManager.choose_theme(_theme_index)
+	ThemesManager.choose_theme(_theme_index, _is_default_theme_played)
 	ScreenManager.load_in_background(Globals.Scenes[Globals.Scene.Game]["path"], ThemesManager.get_game_art_paths())
 
 	_shake_done = true
@@ -973,7 +992,7 @@ static func is_game_scheduled(game_number: int, play_numbers: Array) -> bool:
 #makes the stepped theme the chosen one and starts the game through GameManager so it switches to the main game screen
 func _start_game() -> void:
 	_is_starting = true
-	ThemesManager.choose_theme(_theme_index)
+	ThemesManager.choose_theme(_theme_index, _is_default_theme_played)
 	_game_start_count = _wrap_game_start_count(_game_start_count + 1)
 	_save_game_start_count()
 

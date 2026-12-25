@@ -329,6 +329,8 @@ Output, in `!project/release/build/` (next to `blokadna-glasalica`):
 Each target prints its output path, or the errors and `FAILED: <preset>` with
 a non-zero exit.
 
+Before a store release, every theme must be published to `themes-art-live`, as Section 4 "Themes" says: the Android and iOS builds leave out themes 1-5 and 7-9 and download them from there.
+
 ### Packaging the build
 
 After a web export, zip the build for upload, from `prod/`:
@@ -455,3 +457,33 @@ All art work stays on `develop`. Never merge `art-test` or `art-live` with any o
 - A build rejects the whole update if it lists a texture that build lacks or has in another size, so packing a texture added or resized in a newer release ends art updates for older builds.
 - The game rejects a pack that holds anything but the listed textures, so build it only with the script.
 - The previous `.zip` can be deleted with the next update.
+
+### Themes
+
+The Android and iOS builds leave out the art of themes 1-5 and 7-9 (`exclude_filter` in `export_presets.cfg`); the web build keeps it. No build holds `!project/update_themes_art/`, so both folders can be committed to `develop` and merged into `main` without growing the store builds. A theme downloads the first time a game starts with it: the art update button assembles while its pack downloads, before the matrix rain, and a tap on it cancels the download. Without internet, after a failure or a cancel a notice says so and the game starts in theme 6, СТУДЕНТ. A cancelled or broken download continues where it stopped the next time. A downloaded theme stays on the device and gets no newer art.
+
+| Branch            | Holds                                                     | Read by               |
+| ----------------- | --------------------------------------------------------- | --------------------- |
+| `develop`         | the images and `!project/update_themes_art/`              | no build              |
+| `themes-art-test` | a copy of `!project/update_themes_art/`, a `theme-N` folder per theme | debug builds |
+| `themes-art-live` | the same copy, once tested                                | released builds       |
+
+All theme work is committed to `develop` only. The game never reads `develop` or `main`: a phone gets a theme only once the commands below copy the packs to `themes-art-test` and `themes-art-live`. Never merge those two branches with any other branch, and never commit to them by hand.
+
+Whenever a theme's art changes, pack all themes and publish them, from `code/` on `develop`:
+
+```bash
+godot --headless --import .
+for N in 1 2 3 4 5 7 8 9; do godot --headless --path . -s prod/update_art.gd -- --theme $N; done
+git add '!project/update_themes_art'
+git commit -m "[APP-17] Theme art packed"
+git push origin develop
+SPLIT=$(git subtree split --prefix='!project/update_themes_art')
+git push origin $SPLIT:refs/heads/themes-art-test $SPLIT:refs/heads/themes-art-live
+```
+
+- Publish every theme to `themes-art-live` before the first store release that leaves the themes out; until then a theme can not be played on the phone.
+- Pack with the same Godot version as the released game, otherwise the game rejects the theme.
+- Themed pictures keep the names and dimensions of the default ones, otherwise the game rejects the theme.
+- `update_art.gd` leaves themed pictures out of an art update, store builds would reject it as a whole.
+- The previous `.zip` of a theme can be deleted with its next pack.

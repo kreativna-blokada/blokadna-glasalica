@@ -58,6 +58,12 @@ const ART_UPDATE_CAPTIONS: Dictionary[Globals.ArtUpdate, String] = {
 	GlobalsScript.ArtUpdate.Current: "ГРАФИКА ЈЕ ВЕЋ НАЈНОВИЈА",
 	GlobalsScript.ArtUpdate.Failed: "АЖУРИРАЊЕ НИЈЕ УСПЕЛО",
 }
+#notice text for each way a theme download can end without the theme, the game then starts in theme 6
+const THEME_DOWNLOAD_CAPTIONS: Dictionary[Globals.ArtUpdate, String] = {
+	GlobalsScript.ArtUpdate.Offline: "НЕМА ИНТЕРНЕТА, ИГРА ПОЧИЊЕ У ТЕМИ СТУДЕНТ",
+	GlobalsScript.ArtUpdate.Failed: "ПРЕУЗИМАЊЕ ТЕМЕ НИЈЕ УСПЕЛО, ИГРА ПОЧИЊЕ У ТЕМИ СТУДЕНТ",
+	GlobalsScript.ArtUpdate.Cancelled: "ПРЕУЗИМАЊЕ ТЕМЕ ЈЕ ОТКАЗАНО, ИГРА ПОЧИЊЕ У ТЕМИ СТУДЕНТ",
+}
 
 #leaderboard screen board status, latin like the game summary before it
 const BOARD_LOADING_MESSAGE: String = "UČITAVANJE..."
