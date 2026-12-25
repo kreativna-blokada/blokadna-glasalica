@@ -1,0 +1,169 @@
+{
+	"art_version": 1798242776,
+	"godot_version": "4.8.0",
+	"pack_name": "theme_art_pack_1798242776.zip",
+	"pack_bytes": 26503426,
+	"pack_sha256": "51068003b164017a2dd662061dff38cfd23e9112817df727d4cfe373b2f5279c",
+	"textures": [
+		{
+			"path": "res://!project/art/themes/theme-7/background.png",
+			"width": 3840,
+			"height": 720
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/door-right.png",
+			"width": 57,
+			"height": 170
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/door.png",
+			"width": 57,
+			"height": 170
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_blonde_lilac_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_blonde_rose_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_blonde_wine_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_brunette_lilac_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_brunette_rose_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_brunette_wine_skirt.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_shorthair_blonde_lilac_pants.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/female_shorthair_brunette_rose_pants.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-blue.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-cap.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-green.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-indigo.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-magenta.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-red.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-violet.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/male-yellow.png",
+			"width": 4056,
+			"height": 880
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/plant.png",
+			"width": 84,
+			"height": 76
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/portraits/portraits.png",
+			"width": 1200,
+			"height": 800
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/room.png",
+			"width": 1280,
+			"height": 720
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table1.png",
+			"width": 151,
+			"height": 140
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table2.png",
+			"width": 141,
+			"height": 150
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table3.png",
+			"width": 141,
+			"height": 116
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table4.png",
+			"width": 132,
+			"height": 126
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table5.png",
+			"width": 146,
+			"height": 127
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table_ballot.png",
+			"width": 151,
+			"height": 140
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table_list.png",
+			"width": 151,
+			"height": 140
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/table_spray.png",
+			"width": 141,
+			"height": 150
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/voting_box.png",
+			"width": 132,
+			"height": 127
+		},
+		{
+			"path": "res://!project/art/themes/theme-7/voting_table.png",
+			"width": 179,
+			"height": 158
+		}
+	]
+}
