@@ -280,9 +280,14 @@ func _on_menu_option_button_down() -> void:
 
 	if art_update_button.visible and not art_update_button.disabled: art_update_button.pressed.emit()
 
-#signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; the leaderboard row only opens the leaderboard, the difficulty and controls rows only show their choice
+#signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; on the difficulty and themes rows moves the card to the starting row first, so the click counts there; the leaderboard row only opens the leaderboard
 func _on_menu_option_button_pressed() -> void:
-	if _is_starting or _is_hold_counted or _menu_choice in [Globals.MainMenu.Leaderboard, Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]: return
+	if _is_starting or _menu_choice == Globals.MainMenu.Leaderboard: return
+
+	if _menu_choice in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]:
+		_rest_card_on_choice(Globals.MainMenu.Starting)
+	elif _is_hold_counted:
+		return
 
 	_count_start_press(_click_count + 1)
 	_sweep_click_fill()
@@ -630,6 +635,8 @@ func _snap_card_toward_starting() -> void:
 func _rest_card_on_choice(menu_option: Globals.MainMenu) -> void:
 	vote_animation.pause()
 	var ballot_height: float = _find_choice_height(menu_option)
+	_seek_vote_animation(_find_row_moment(ballot_height))
+	#one seek over several rows can leave the highlight, tick and box labels a row behind, the second one settles them
 	_seek_vote_animation(_find_row_moment(ballot_height))
 	ballot.position = _find_ballot_position(_find_ballot_moment(ballot_height))
 	_menu_choice = menu_option
