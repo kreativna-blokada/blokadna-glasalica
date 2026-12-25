@@ -48,7 +48,7 @@ const CONTROLLER_DESCRIPTIONS: Dictionary[Globals.ControllerType, String] = {
 }
 
 #MenuOptionButton text for each theme while the themes row is ticked, oldest first, in arrow order
-const THEME_CAPTIONS: Array[String] = ["ДЕМОС", "ДОГМА", "ПРОСВЕТА", "МАШИНА", "МРЕЖА", "СТУДЕНТ", "ПЛЕНУМ", "ЗБОР", "ПОЛИС"]
+const THEME_CAPTIONS: Array[String] = ["ДЕМОС", "ДОГМА", "РЕНЕСАНСА", "ИНДУСТРИЈА", "ИНФОРМАЦИЈА", "СТУДЕНТ", "ПЛЕНУМ", "ЗБОР", "ПОЛИС"]
 
 #ArtUpdateLabel text while the art updates, its dots appear one by one
 const ART_UPDATING_CAPTION: String = "АЖУРИРАЊЕ ГРАФИКЕ..."
