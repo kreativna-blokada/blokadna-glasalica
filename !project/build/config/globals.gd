@@ -67,7 +67,7 @@ enum MainMenu {
 	Leaderboard,
 	Difficulty,
 	Starting,
-	Controls,
+	Themes,
 	Team
 }
 

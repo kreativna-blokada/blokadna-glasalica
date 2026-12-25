@@ -15,8 +15,10 @@
 [ext_resource type="Texture2D" uid="uid://c7wco8188uhax" path="res://!project/art/UI/StartScreen/room_backdrop.png" id="11_room_backdrop"]
 [ext_resource type="Texture2D" uid="uid://cswr1e57naoql" path="res://!project/art/UI/StartScreen/slot_shade.png" id="11_slot_shade"]
 [ext_resource type="Texture2D" uid="uid://diwq7abyqmllt" path="res://!project/art/UI/hand gestures.jpeg" id="12_hand_gestures"]
+[ext_resource type="Texture2D" uid="uid://dqe4n7oyttrfy" path="res://!project/art/UI/Buttons/setup-mobile-controls.png" id="13_mobile_controls"]
 [ext_resource type="Texture2D" uid="uid://bflu6t87htifh" path="res://!project/art/UI/Buttons/setup-music-active.png" id="13_music_active"]
 [ext_resource type="Texture2D" uid="uid://bggx3osjd627g" path="res://!project/art/UI/Buttons/setup-music-default.png" id="13_music_default"]
+[ext_resource type="Texture2D" uid="uid://bjhwv8163o1er" path="res://!project/art/UI/Buttons/setup-screen-controls.png" id="13_screen_controls"]
 [ext_resource type="Texture2D" uid="uid://clj5env0n8wrv" path="res://!project/art/UI/Buttons/setup-zoom-active.png" id="13_zoom_active"]
 [ext_resource type="Texture2D" uid="uid://d3usamqtowmd" path="res://!project/art/UI/Buttons/setup-zoom-default.png" id="13_zoom_default"]
 [ext_resource type="Shader" uid="uid://b3735lhktr6ra" path="res://!project/art/shaders/filler.gdshader" id="14_filler"]
@@ -205,7 +207,7 @@ tracks/3/keys = {
 "times": PackedFloat32Array(0, 1.44, 2.08, 2.72, 3.36, 5.28, 5.6, 5.92, 6.24),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": ["ТИМ", "КОНТРОЛЕ", "ПОЧЕТАК", "ТЕЖИНА", "ПОРЕДАК", "ТЕЖИНА", "ПОЧЕТАК", "КОНТРОЛЕ", "ТИМ"]
+"values": ["ТИМ", "СТУДЕНТИ", "ПОЧЕТАК", "ТЕЖИНА", "ПОРЕДАК", "ТЕЖИНА", "ПОЧЕТАК", "СТУДЕНТИ", "ТИМ"]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -217,7 +219,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 1.44, 2.08, 2.72, 3.36, 5.28, 5.6, 5.92, 6.24),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": ["КРЕАТИВНА", "ИЗМЕНИ", "ЗАПОЧНИ", "ИЗМЕНИ", "ПОГЛЕДАЈ", "ИЗМЕНИ", "ЗАПОЧНИ", "ИЗМЕНИ", "КРЕАТИВНА"]
+"values": ["КРЕАТИВНА", "КРОЗ", "ЗАПОЧНИ", "ИЗМЕНИ", "ПОГЛЕДАЈ", "ИЗМЕНИ", "ЗАПОЧНИ", "КРОЗ", "КРЕАТИВНА"]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -229,7 +231,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 1.44, 2.08, 2.72, 3.36, 5.28, 5.6, 5.92, 6.24),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": ["БЛОКАДА", "КОНТРОЛЕ", "НОВУ", "ТЕЖИНУ", "РАНГ", "ТЕЖИНУ", "НОВУ", "КОНТРОЛЕ", "БЛОКАДА"]
+"values": ["БЛОКАДА", "ТЕМЕ", "НОВУ", "ТЕЖИНУ", "РАНГ", "ТЕЖИНУ", "НОВУ", "ТЕМЕ", "БЛОКАДА"]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -241,7 +243,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 1.44, 2.08, 2.72, 3.36, 5.28, 5.6, 5.92, 6.24),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": ["ТИМ", "ИГРЕ", "ИГРУ", "ИГРЕ", "ЛИСТУ", "ИГРЕ", "ИГРУ", "ИГРЕ", "ТИМ"]
+"values": ["ТИМ", "ВРЕМЕНА", "ИГРУ", "ИГРЕ", "ЛИСТУ", "ИГРЕ", "ИГРУ", "ВРЕМЕНА", "ТИМ"]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -465,6 +467,30 @@ stream = ExtResource("15_team_alert_sound")
 [node name="Thrones" parent="." unique_id=1487874626 instance=ExtResource("16_thrones")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="ThemeNoticeLabel" type="Label" parent="." unique_id=1116105731]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.3
+anchor_top = 0.5388889
+anchor_right = 0.3
+anchor_bottom = 0.5388889
+offset_left = -497.5
+offset_top = -106.5
+offset_right = 497.5
+offset_bottom = -106.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.496, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 30
+text = "ПОГЛЕДАЈТЕ ИНТЕРНЕТ ВЕРЗИЈА ЈЕР ЈЕ НАЈАЖУРНИЈА,
+ПОШТО ПЛАТФОРМЕ ЗА ДИСТРИБУЦИЈУ НАМЕЋУ ОГРАНИЧЕЊА:"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="MenuOptionButton" type="Button" parent="." unique_id=120688566]
 unique_name_in_owner = true
@@ -829,7 +855,7 @@ offset_bottom = 44.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_checkbox")
 
-[node name="Controls" type="Control" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card" unique_id=1199467495]
+[node name="Themes" type="Control" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card" unique_id=1199467495]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 20.0
@@ -838,7 +864,7 @@ offset_right = 324.0
 offset_bottom = 366.0
 mouse_filter = 2
 
-[node name="Ordinal" type="Label" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Controls" unique_id=56229742]
+[node name="Ordinal" type="Label" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Themes" unique_id=56229742]
 layout_mode = 0
 offset_left = 14.0
 offset_right = 44.0
@@ -849,7 +875,7 @@ theme_override_font_sizes/font_size = 27
 text = "4."
 vertical_alignment = 1
 
-[node name="Caption" type="Label" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Controls" unique_id=1805051030]
+[node name="Caption" type="Label" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Themes" unique_id=1805051030]
 layout_mode = 0
 offset_left = 54.0
 offset_right = 250.0
@@ -857,10 +883,10 @@ offset_bottom = 58.0
 theme_override_colors/font_color = Color(0.18431373, 0.43529412, 0.8784314, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 27
-text = "КОНТРОЛЕ"
+text = "ТЕМЕ"
 vertical_alignment = 1
 
-[node name="Checkbox" type="Panel" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Controls" unique_id=769067521]
+[node name="Checkbox" type="Panel" parent="BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot/Card/Themes" unique_id=769067521]
 layout_mode = 0
 offset_left = 260.0
 offset_top = 14.0
@@ -1030,6 +1056,8 @@ offset_top = -45.0
 offset_right = 162.5
 offset_bottom = 45.0
 theme_override_colors/font_color = Color(0.047058824, 0.24705882, 0.45882353, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = SubResource("FontVariation_stripe_spacing")
 theme_override_font_sizes/font_size = 44
 text = "ТИМ"
@@ -1148,7 +1176,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.496, 0, 0, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 30
-text = "ИГРА ЈЕ ДОСТУПНА И НА ИНТЕРНЕТУ:"
+text = "ПОГЛЕДАЈТЕ ИНТЕРНЕТ ВЕРЗИЈА ЈЕР ЈЕ НАЈАЖУРНИЈА,
+ПОШТО ПЛАТФОРМЕ ЗА ДИСТРИБУЦИЈУ НАМЕЋУ ОГРАНИЧЕЊА:"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -1174,10 +1203,10 @@ anchor_left = 0.8125
 anchor_top = 1.0
 anchor_right = 0.8125
 anchor_bottom = 1.0
-offset_left = 184.0
-offset_top = -202.0
-offset_right = 304.0
-offset_bottom = -82.0
+offset_left = 240.0
+offset_top = -261.0
+offset_right = 360.0
+offset_bottom = -141.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
@@ -1195,16 +1224,36 @@ anchor_left = 0.8125
 anchor_top = 1.0
 anchor_right = 0.8125
 anchor_bottom = 1.0
-offset_left = 81.0
-offset_top = -143.0
-offset_right = 201.0
-offset_bottom = -23.0
+offset_left = 134.0
+offset_top = -144.0
+offset_right = 254.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
 toggle_mode = true
 texture_normal = ExtResource("13_zoom_active")
 texture_pressed = ExtResource("13_zoom_default")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ScreenControls" type="TextureButton" parent="." unique_id=1766211208]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.8125
+anchor_top = 1.0
+anchor_right = 0.8125
+anchor_bottom = 1.0
+offset_left = 240.0
+offset_top = -144.0
+offset_right = 360.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+toggle_mode = true
+texture_normal = ExtResource("13_mobile_controls")
+texture_pressed = ExtResource("13_screen_controls")
 ignore_texture_size = true
 stretch_mode = 5
 

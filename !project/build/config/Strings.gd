@@ -19,8 +19,8 @@ const MAIN_MENU_DESCRIPTIONS: Dictionary[Globals.MainMenu, String] = {
 ДА ОДАБЕРЕШ НИВО ТЕЖИНЕ""",
 	GlobalsScript.MainMenu.Starting: """ПРОТРЕСИ ТЕЛЕФОН
 ИЛИ КЛИКНИ ДУГМЕ 3 ПУТА""",
-	GlobalsScript.MainMenu.Controls: """КЛИКНИ НА СЕЛЕКТОР
-ДА ОДАБЕРЕШ КОНТРОЛЕ""",
+	GlobalsScript.MainMenu.Themes: """КЛИКНИ НА СЕЛЕКТОР
+ДА ОДАБЕРЕШ ТЕМУ""",
 }
 
 #starting hint on web, where the phone can not be shaken
@@ -46,6 +46,9 @@ const CONTROLLER_DESCRIPTIONS: Dictionary[Globals.ControllerType, String] = {
 	GlobalsScript.ControllerType.Classic: "КЛАСИЧНЕ",
 	GlobalsScript.ControllerType.Screen: "ЕКРАНСКЕ",
 }
+
+#MenuOptionButton text for each theme while the themes row is ticked, oldest first, in arrow order
+const THEME_CAPTIONS: Array[String] = ["ДЕМОС", "ДОГМА", "РЕНЕСАНСА", "ИНДУСТРИЈА", "ИНФОРМАЦИЈА", "СТУДЕНТ", "ПЛЕНУМ", "ЗБОР", "ПОЛИС"]
 
 #ArtUpdateLabel text while the art updates, its dots appear one by one
 const ART_UPDATING_CAPTION: String = "АЖУРИРАЊЕ ГРАФИКЕ..."

@@ -1,0 +1,72 @@
+Redraw the attached game images in the style of the attached theme.
+
+MOST IMPORTANT RULE:
+APPLY THE THEME, DO NOT CHANGE THE OBJECT.
+Whatever an image shows stays the same object, doing the same thing, in the same pose, place, size and direction. The theme only changes how it looks: clothing, materials, colours and details. Do not add, remove, move or turn the main object.
+
+COMMON DOCUMENTS:
+- theme-prompt.md: the rules every theme must follow. Its task is already done, use only the rules
+- theme-assets.md: what each item represents and what may change
+
+THEME DOCUMENT:
+- theme-3.md: how those changes look in this theme
+
+If the documents disagree, the common documents win.
+Change only what is listed under "Theme changes".
+
+Replace details that do not belong to the era with ones that do, in the same place.
+Keep each image's file name, pixel size, transparency, viewing angle, pixel art style and sprite grid. Keep each person recognisable.
+
+HOW TO WORK:
+- This message wins over all documents.
+- Edit the attached original: paint the new look over it, inside its outlines. Do not compose a new image.
+- Work on one image at a time and compare it with its original before the next one.
+- Return the whole canvas in the exact proportions of the original, without cropping, padding or borders. If you cannot return the exact pixel size, return a larger image with the same proportions.
+- Transparent areas stay fully transparent, with hard pixel edges: no glow, shadow, blur, coloured fringe, backdrop or checkerboard.
+- No text, labels, frame numbers or grid lines.
+
+This session covers only one group of images, listed under THIS SESSION. Use only the items of the documents named there.
+- REDRAW: the images to redraw
+- REFERENCE: images already finished in this theme. Match their look, do not redraw or return them
+
+Return one PNG per image under REDRAW, under the same file name. Return every one of them, each exactly once.
+
+THIS SESSION: Visitors, worker and women with short hair
+Items: Workers, Men and women (under Visitors), and these three people in section 5 of theme-3.md
+
+REDRAW (each 4056x880):
+- male-cap.png: Worker. Older man with a cap and blue work overalls
+- female_shorthair_blonde_lilac_pants.png: blonde, lilac top, trousers
+- female_shorthair_brunette_rose_pants.png: brunette, rose top, trousers
+
+Each image is a walking animation: 39 columns x 5 rows, one frame is 104x176. The last row has only 4 frames, the rest stays empty.
+Every frame keeps its pose and position. A person wears exactly the same thing in all frames.
+Each person keeps their hair colour and main clothing colour, muted to fit the theme. The worker must be recognisable by his work clothing and headwear.
+
+DIRECTION, the same for every person, counted from 1:
+| Row | Frames | Walks towards | Visible |
+|---|---|---|---|
+| 1 | all | lower left | face and chest |
+| 2 | all | upper right | back of the head and back, no face |
+| 3 | all | lower right | face and chest |
+| 4 | all | upper left | back of the head and back, no face |
+| 5 | 1 | stands, upper left | back, no face |
+| 5 | 2 | stands, upper right | back, no face |
+| 5 | 3 | stands, lower right | face and chest |
+| 5 | 4 | stands, lower left | face and chest |
+
+Row 3 is not a back view, and frames 1 and 2 of row 5 are not front views. These are the most common mistakes.
+male-cap.png has 39 frames in rows 1 to 4. In the two women, rows 1 and 3 have 38 frames and their frame 39 stays empty. Frames empty in the original stay empty.
+
+POSITION:
+- In every frame, feet, body centre, height, arms and step stay where they are in the original frame.
+- Every person follows the poses of their own original sheet, not those of another person.
+- Nothing crosses into another frame.
+- male-cap.png has its own walk. Do not give him the steps of the two women.
+
+CLOTHING:
+- Each person wears exactly the outfit of their row in section 5 of theme-3.md.
+- Belt, collar, sleeve length, shoes, hair and head are the same in all frames and all rows. Nothing appears, disappears or changes colour between frames.
+- Black hair is neutral black, without a blue tint.
+
+CHECK EVERY FRAME BEFORE RETURNING, not only the first ones: direction, position, outfit. Redraw every frame that fails, then return the image.

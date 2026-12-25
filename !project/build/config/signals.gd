@@ -60,6 +60,10 @@ signal scene_switched(switched_scene: Node)
 @warning_ignore("unused_signal")
 signal menu_option_selected(menu_option: Globals.MainMenu)
 
+#emitted when the player picks another theme on the start screen; theme_index is its index in Literals.THEME_CAPTIONS, theme 6 the default
+@warning_ignore("unused_signal")
+signal theme_changed(theme_index: int)
+
 #emitted when the start screen throne is tapped or has stood long enough; the letters it replaced come back
 @warning_ignore("unused_signal")
 signal throne_dismissed

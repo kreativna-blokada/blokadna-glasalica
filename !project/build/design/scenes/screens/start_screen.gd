@@ -28,6 +28,18 @@ const _ROW_TICK_SPACING: float = 0.64
 const _SEARCH_MOMENT_ITERATIONS: int = 16
 #rows on the card, ticked one after another as the ballot goes down the slot
 const _ROW_COUNT: int = 5
+#ThemeNoticeLabel text colour per theme, in arrow order; themes 1-5 past sepia, 6 present a stronger #7E0000 menu red, 7-9 future violet, all as deep as the menu red
+const _THEME_DESCRIPTION_COLORS: Array[Color] = [
+	Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"), Color("#7E4614"),
+	Color("#A80000"),
+	Color("#5E007E"), Color("#5E007E"), Color("#5E007E"),
+]
+#MenuOptionButton and arrow fill per theme while the themes row is ticked, a faint tint of the description colour
+const _THEME_BUTTON_COLORS: Array[Color] = [
+	Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"), Color("#ECE3DC"),
+	Color("#ECD9D9"),
+	Color("#E7D9EC"), Color("#E7D9EC"), Color("#E7D9EC"),
+]
 #px the IT and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
 #seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
@@ -40,10 +52,18 @@ const _MATRIX_GLYPHS: String = "0123456789Z:.\"=*+-<>¦|"
 const _NAME_GLITCH_STEP: float = 0.05
 #scrambles before the glitched name is restored
 const _NAME_GLITCH_STEPS: int = 7
+#share of its size an arrow shrinks to while held
+const _ARROW_PRESS_SCALE: float = 0.8
+#share of its size an untouched arrow keeps on the first or last theme
+const _ARROW_EDGE_SCALE: float = 0.85
+#seconds an arrow takes to go inwards when pressed
+const _ARROW_PRESS_DURATION: float = 0.05
+#seconds an arrow takes to go back outwards when let go
+const _ARROW_RELEASE_DURATION: float = 0.15
 
 #exported vars
 @export_group("Main Menu")
-#controls the start screen opens with; the controls row switches it at runtime
+#controls the start screen opens with; the ScreenControls button switches it at runtime
 @export var controller_type: Globals.ControllerType = Globals.ControllerType.Classic
 #difficulty the start screen opens with; the difficulty row switches it at runtime
 @export var difficulty_type: GameDescriptor.Difficulty = GameDescriptor.Difficulty.NORMAL
@@ -92,6 +112,14 @@ var _team_sequence_count: int = 0
 var _name_glitch_animation: Tween
 #ms tick of the latest difficulty switch, arrow taps closer than Configs.MenuDifficulty["tap_debounce"] to it are ignored
 var _arrow_switch_moment: int = 0
+#latest inwards or outwards movement of each arrow
+var _arrow_press_animations: Dictionary[Control, Tween] = {}
+#index in Literals.THEME_CAPTIONS of the theme shown on the themes row
+var _theme_index: int = ThemesManager.get_theme_index()
+#MenuOptionButton style box from the scene, worn on every row but the themes row
+var _rest_button_style: StyleBox
+#copy of the scene style box, filled with the shown theme's colour on the themes row
+var _theme_button_style: StyleBoxFlat
 #player id shown after the ИНДЕКС word, fully or still unveiling
 var _is_player_id_shown: bool = false
 var _player_id_unveiling_animation: Tween
@@ -129,6 +157,7 @@ var _updating_dots_animation: Tween
 @onready var left_side_mask: TextureRect = $BallotBoxSelection/LeftSideMask
 @onready var right_side_mask: TextureRect = $BallotBoxSelection/RightSideMask
 @onready var info_label: Label = %InfoLabel
+@onready var theme_notice_label: Label = %ThemeNoticeLabel
 @onready var team_label: RichTextLabel = %TeamLabel
 @onready var id_label: Label = %IdLabel
 @onready var id_reveal_button: Button = %IdRevealButton
@@ -139,6 +168,7 @@ var _updating_dots_animation: Tween
 @onready var art_update_label: Label = %ArtUpdateLabel
 @onready var music_controller: TextureButton = %MusicController
 @onready var zoom_controller: TextureButton = %ZoomController
+@onready var screen_controls: TextureButton = $ScreenControls
 @onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterIT, $TeamLabel/ITglouriousBasterds/LetterB]
 @onready var team_alert_sound: AudioStreamPlayer = $TeamLabel/ITglouriousBasterds/AlertSound
 @onready var thrones: Thrones = %Thrones
@@ -156,10 +186,13 @@ func _ready() -> void:
 	_rest_slogan_offset = jumper.position.y
 	_rest_click_caption = click_counter_label.text
 	_rest_click_fontsize = click_counter_label.get_theme_font_size(&"font_size")
+	_rest_button_style = menu_option_button.get_theme_stylebox(&"normal")
+	_theme_button_style = _rest_button_style.duplicate()
 	info_label.text = _get_menu_description(_menu_choice)
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
 	_show_start_notice()
+	_show_theme_notice()
 	_load_game_start_count()
 	hand_hint.visible = _is_hint_scheduled()
 	_show_side_words(not hand_hint.visible)
@@ -172,11 +205,14 @@ func _ready() -> void:
 	menu_option_button.gui_input.connect(_on_menu_option_button_input)
 	jump_sound.finished.connect(_on_jump_sound_finished)
 
-	left_arrow.gui_input.connect(_on_arrow_input)
-	right_arrow.gui_input.connect(_on_arrow_input)
+	left_arrow.gui_input.connect(_on_arrow_touched.bind(left_arrow))
+	right_arrow.gui_input.connect(_on_arrow_touched.bind(right_arrow))
+	left_arrow.gui_input.connect(_on_arrow_input.bind(-1))
+	right_arrow.gui_input.connect(_on_arrow_input.bind(1))
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
 	Signals.start_notice_changed.connect(_show_start_notice)
+	Signals.start_notice_changed.connect(_show_theme_notice)
 	art_update_button.visibility_changed.connect(_switch_art_update_view)
 	art_update_button.visibility_changed.connect(_switch_art_update_label)
 	art_update_button.pressed.connect(_switch_art_update_label)
@@ -184,6 +220,9 @@ func _ready() -> void:
 	#the button shows whether sound was switched off before the menu loaded
 	music_controller.set_pressed_no_signal(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")))
 	music_controller.toggled.connect(_on_music_controller_switched)
+	#the button shows the picture of the chosen controls
+	screen_controls.set_pressed_no_signal(controller_type == Globals.ControllerType.Screen)
+	screen_controls.toggled.connect(_on_screen_controls_switched)
 	id_reveal_button.pressed.connect(_switch_player_id)
 	#a Label ignores taps by default, the ИНДЕКС word has to catch them to switch the player id
 	id_label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -253,9 +292,14 @@ func _on_menu_option_button_down() -> void:
 
 	if art_update_button.visible and not art_update_button.disabled: art_update_button.pressed.emit()
 
-#signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; the leaderboard row only opens the leaderboard, the difficulty and controls rows only show their choice
+#signal MenuOptionButton.pressed => counts clicks, a hold already counted itself; on the difficulty and themes rows moves the card to the starting row first, so the click counts there; the leaderboard row only opens the leaderboard
 func _on_menu_option_button_pressed() -> void:
-	if _is_starting or _is_hold_counted or _menu_choice in [Globals.MainMenu.Leaderboard, Globals.MainMenu.Difficulty, Globals.MainMenu.Controls]: return
+	if _is_starting or _menu_choice == Globals.MainMenu.Leaderboard: return
+
+	if _menu_choice in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]:
+		_rest_card_on_choice(Globals.MainMenu.Starting)
+	elif _is_hold_counted:
+		return
 
 	_count_start_press(_click_count + 1)
 	_sweep_click_fill()
@@ -322,6 +366,10 @@ func _count_start_press(press_count: int, is_sound_restarted: bool = true) -> vo
 ####signal Difficulty.difficulty_changed => keeps the difficulty the game starts with
 ####func _on_difficulty_changed(difficulty: GameDescriptor.Difficulty) -> void:
 ####	_chosen_difficulty = difficulty
+
+#signal ScreenControls.toggled => picks the on-screen controls while pressed, the classic ones when released
+func _on_screen_controls_switched(is_screen_chosen: bool) -> void:
+	controller_type = Globals.ControllerType.Screen if is_screen_chosen else Globals.ControllerType.Classic
 
 #signal MusicController.toggled => mutes every sound in the game while pressed, unmutes it when released
 func _on_music_controller_switched(is_sound_off: bool) -> void:
@@ -423,8 +471,42 @@ func _hide_player_id() -> void:
 	id_label.text = Literals.ID_WORD
 	id_label.visible_characters = -1
 
-#signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty or the controls of the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
-func _on_arrow_input(event: InputEvent) -> void:
+#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to its rest size once the finger lifts
+func _on_arrow_touched(event: InputEvent, arrow: Control) -> void:
+	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
+	if not touch_event: return
+
+	if touch_event.pressed:
+		_scale_arrow(arrow, _ARROW_PRESS_SCALE, _ARROW_PRESS_DURATION)
+	else:
+		#starts fully inwards, so even the quickest tap is seen
+		arrow.scale = Vector2.ONE * _ARROW_PRESS_SCALE
+		_scale_arrow(arrow, _find_arrow_rest_scale(arrow), _ARROW_RELEASE_DURATION)
+
+#moves the arrow inwards or outwards around its middle, replacing its movement still under way
+func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
+	if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
+	arrow.pivot_offset = arrow.size / 2.0
+
+	_arrow_press_animations[arrow] = create_tween()
+	_arrow_press_animations[arrow].tween_property(arrow, "scale", Vector2.ONE * target_scale, duration) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+#size of an arrow nobody touches; on the themes row the left one stays inwards on the first theme and the right one on the last
+func _find_arrow_rest_scale(arrow: Control) -> float:
+	var edge_theme_index: int = 0 if arrow == left_arrow else Literals.THEME_CAPTIONS.size() - 1
+	var is_edge_reached: bool = _menu_choice == Globals.MainMenu.Themes and _theme_index == edge_theme_index
+	return _ARROW_EDGE_SCALE if is_edge_reached else 1.0
+
+#puts both arrows to their rest size at once, a finger still on a hidden arrow never lets it go
+func _rest_arrows() -> void:
+	for arrow: Control in [left_arrow, right_arrow]:
+		if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
+		arrow.pivot_offset = arrow.size / 2.0
+		arrow.scale = Vector2.ONE * _find_arrow_rest_scale(arrow)
+
+#signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty, or steps the theme back or forward, stopping at the first and last, on the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
+func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _is_starting: return
 
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
@@ -434,8 +516,12 @@ func _on_arrow_input(event: InputEvent) -> void:
 
 	_arrow_switch_moment = current_moment
 	SoundManager.play_stinger(Globals.Sound.MenuSelect)
-	if _menu_choice == Globals.MainMenu.Controls:
-		controller_type = Globals.ControllerType.Screen if controller_type == Globals.ControllerType.Classic else Globals.ControllerType.Classic
+	if _menu_choice == Globals.MainMenu.Themes:
+		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
+		_show_theme_notice()
+		#stepping away from the first or last theme lets the opposite arrow back outwards
+		var opposite_arrow: Control = left_arrow if theme_step > 0 else right_arrow
+		_scale_arrow(opposite_arrow, _find_arrow_rest_scale(opposite_arrow), _ARROW_RELEASE_DURATION)
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -460,7 +546,7 @@ func _on_throne_dismissed() -> void:
 	slogan_label.show()
 	_show_start_notice()
 
-#signal Signals.menu_option_selected => shows the hint for the menu option the ballot card has ticked; the team row shows TeamLabel in place of the hidden MenuOptionButton and InfoLabel
+#signal Signals.menu_option_selected => shows the hint for the menu option the ballot card has ticked, and the theme notice only on the themes row; the team row shows TeamLabel in place of the hidden MenuOptionButton and InfoLabel
 func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 	#letting the card go on the row already chosen picks nothing new
 	if menu_option != _menu_choice: SoundManager.play_stinger(Globals.Sound.MenuSelect)
@@ -471,9 +557,11 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 		_set_hold_fill(0.0)
 	var is_team_chosen: bool = menu_option == Globals.MainMenu.Team
 	menu_option_button.visible = not is_team_chosen
-	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Controls]
+	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
 	left_arrow.visible = is_selector_chosen
 	right_arrow.visible = is_selector_chosen
+	_rest_arrows()
+	theme_notice_label.visible = menu_option == Globals.MainMenu.Themes
 	_show_button_caption()
 	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
 	if not is_team_chosen: thrones.clear()
@@ -486,11 +574,36 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 #shows the start notice with the newest values, for the store builds only, web never shows it; while the throne shows the box stays hidden and its values unchanged
 func _show_start_notice() -> void:
 	start_notice_box.visible = not OS.has_feature("web") and not thrones.is_shown()
-	if not start_notice_box.visible or StartNoticeManager.start_notice.is_empty(): return
+	if not start_notice_box.visible or StartScreenManager.start_notice.is_empty(): return
 
-	start_notice_label.text = StartNoticeManager.start_notice.notice
-	start_notice_url.text = StartNoticeManager.start_notice.url
-	start_notice_url.uri = StartNoticeManager.start_notice.url
+	start_notice_label.text = StartScreenManager.start_notice.notice
+	start_notice_url.text = StartScreenManager.start_notice.url
+	start_notice_url.uri = StartScreenManager.start_notice.url
+
+#shows on ThemeNoticeLabel, in the theme's colour, the title of the theme shown on the themes row, its content in the second row
+func _show_theme_notice() -> void:
+	theme_notice_label.add_theme_color_override(&"font_color", _THEME_DESCRIPTION_COLORS[_theme_index])
+	if _theme_index >= StartScreenManager.theme_notices.size(): return
+
+	var theme_notice: Dictionary = StartScreenManager.theme_notices[_theme_index]
+	theme_notice_label.text = "%s\n%s" % [theme_notice.title, _split_into_even_rows(theme_notice.content)]
+
+#splits the description into two rows at the space that leaves them closest in width
+func _split_into_even_rows(description: String) -> String:
+	var label_font: Font = theme_notice_label.get_theme_font(&"font")
+	var font_size: int = theme_notice_label.get_theme_font_size(&"font_size")
+	var words: PackedStringArray = description.split(" ")
+	var even_rows: String = description
+	var narrowest_width: float = INF
+
+	for split_index: int in range(1, words.size()):
+		var first_row: String = " ".join(words.slice(0, split_index))
+		var second_row: String = " ".join(words.slice(split_index))
+		var wider_width: float = maxf(label_font.get_string_size(first_row, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, label_font.get_string_size(second_row, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		if wider_width < narrowest_width:
+			narrowest_width = wider_width
+			even_rows = "%s\n%s" % [first_row, second_row]
+	return even_rows
 
 #hint for the menu option; on web the starting hint leaves out shaking the phone
 func _get_menu_description(menu_option: Globals.MainMenu) -> String:
@@ -508,12 +621,13 @@ func _on_jump_sound_finished() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
-#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music and the zoom button only while the art update button is hidden; without the box no row can be picked, so the starting one is chosen
+#signal ArtUpdateButton.visibility_changed => shows the ballot box, the music, the zoom and the screen controls button only while the art update button is hidden; without the box no row can be picked, so the starting one is chosen
 func _switch_art_update_view() -> void:
 	var is_menu_shown: bool = not art_update_button.visible
 	ballot_box_selection.visible = is_menu_shown
 	music_controller.visible = is_menu_shown
 	zoom_controller.visible = is_menu_shown
+	screen_controls.visible = is_menu_shown
 	if not is_menu_shown and _menu_choice != Globals.MainMenu.Starting: _rest_card_on_choice(Globals.MainMenu.Starting)
 
 #signals ArtUpdateButton.pressed and visibility_changed => shows the updating caption under the art update button while the art updates; the art update button takes no taps exactly that long
@@ -571,6 +685,8 @@ func _snap_card_toward_starting() -> void:
 func _rest_card_on_choice(menu_option: Globals.MainMenu) -> void:
 	vote_animation.pause()
 	var ballot_height: float = _find_choice_height(menu_option)
+	_seek_vote_animation(_find_row_moment(ballot_height))
+	#one seek over several rows can leave the highlight, tick and box labels a row behind, the second one settles them
 	_seek_vote_animation(_find_row_moment(ballot_height))
 	ballot.position = _find_ballot_position(_find_ballot_moment(ballot_height))
 	_menu_choice = menu_option
@@ -661,15 +777,20 @@ func _wait_for_art_update() -> void:
 	while art_update_button.visible and art_update_button.disabled:
 		await art_update_button.visibility_changed
 
-#stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, otherwise once the jump sound finishes this last play, started here if already silent
+#stops counting shakes and clicks, waits for the art update under way; game starts right away without the matrix rain, which plays on its scheduled games and on a theme change; otherwise the game loads behind it and starts once the jump sound finishes this last play, started here if already silent
 func _finish_start_sequence() -> void:
 	_is_starting = true
 	await _wait_for_art_update()
 
+	#compared before choose_theme() saves the shown theme
+	var is_theme_changed: bool = _theme_index != ThemesManager.get_theme_index()
 	#games without the matrix rain, and debug builds with skip_intro ticked, go straight to the game
-	if not _is_matrix_scheduled() or (skip_intro and OS.is_debug_build()):
+	if not (_is_matrix_scheduled() or is_theme_changed) or (skip_intro and OS.is_debug_build()):
 		_start_game()
 		return
+
+	ThemesManager.choose_theme(_theme_index)
+	ScreenManager.load_in_background(Globals.Scenes[Globals.Scene.Game]["path"], ThemesManager.get_game_art_paths())
 
 	_shake_done = true
 	menu_option_button.disabled = true
@@ -693,23 +814,25 @@ func _finish_start_sequence() -> void:
 	init_line_tween.tween_callback(init_line_label.hide)
 	init_line_tween.tween_callback(follow_students_label.show)
 
-#start sequence is under way, difficulty and the art update can no longer be picked
+#start sequence is under way, difficulty, controls and the art update can no longer be picked
 func _hide_start_screen_choices() -> void:
 	art_update_button.hide()
 	art_update_button.queue_free()
 	left_arrow.hide()
 	right_arrow.hide()
+	screen_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-#shows on ClickCounterLabel the chosen difficulty or controls while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
+#shows on ClickCounterLabel the chosen difficulty or theme while their row is ticked, the leaderboard caption on its row, otherwise the click count; every click shows the 3, never the running count, growing with each click
 func _show_button_caption() -> void:
+	_paint_menu_option_button()
 	if _menu_choice == Globals.MainMenu.Leaderboard:
 		click_counter_label.text = Literals.LEADERBOARD_BUTTON_CAPTION
 		click_counter_label.add_theme_font_size_override(&"font_size", _rest_click_fontsize)
 	elif _menu_choice == Globals.MainMenu.Difficulty:
 		click_counter_label.text = Literals.DIFFICULTY_DESCRIPTIONS[difficulty_type]
 		click_counter_label.add_theme_font_size_override(&"font_size", Configs.MenuDifficulty["font_size"])
-	elif _menu_choice == Globals.MainMenu.Controls:
-		click_counter_label.text = Literals.CONTROLLER_DESCRIPTIONS[controller_type]
+	elif _menu_choice == Globals.MainMenu.Themes:
+		click_counter_label.text = Literals.THEME_CAPTIONS[_theme_index]
 		click_counter_label.add_theme_font_size_override(&"font_size", Configs.MenuDifficulty["font_size"])
 	elif _click_count == 0:
 		click_counter_label.text = _rest_click_caption
@@ -719,12 +842,26 @@ func _show_button_caption() -> void:
 		click_counter_label.text = str(Configs.Shake["click_count"])
 		click_counter_label.add_theme_font_size_override(&"font_size", click_font_sizes[mini(_click_count, click_font_sizes.size()) - 1])
 
+#fills MenuOptionButton and both arrows with the shown theme's colour while the themes row is ticked, with the scene fill on every other row
+func _paint_menu_option_button() -> void:
+	var is_theme_chosen: bool = _menu_choice == Globals.MainMenu.Themes
+	_theme_button_style.bg_color = _THEME_BUTTON_COLORS[_theme_index]
+	var button_style: StyleBox = _theme_button_style if is_theme_chosen else _rest_button_style
+
+	for button_state: StringName in [&"normal", &"pressed", &"hover"]:
+		menu_option_button.add_theme_stylebox_override(button_state, button_style)
+
+	#the arrow box picture is white inside, tinting it colours the inside
+	var arrow_tint: Color = _THEME_BUTTON_COLORS[_theme_index] if is_theme_chosen else Color.WHITE
+	for arrow: Control in [left_arrow, right_arrow]:
+		(arrow.get_node(^"Background") as CanvasItem).self_modulate = arrow_tint
+
 #shows or hides the words on the left and right box sides, kept hidden while the hand hint plays
 func _show_side_words(is_shown: bool) -> void:
 	left_side_mask.visible = is_shown
 	right_side_mask.visible = is_shown
 
-#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game
+#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game once it is loaded
 func _play_countdown() -> void:
 	var digits_material: ShaderMaterial = digits_overlay.material as ShaderMaterial
 	var digit_durations: Array = Configs.Shake["digit_durations"]
@@ -736,7 +873,17 @@ func _play_countdown() -> void:
 		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
 		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
 		countdown_tween.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
-	countdown_tween.tween_callback(_start_game)
+	countdown_tween.tween_callback(_start_loaded_game)
+
+#keeps the matrix rain on screen until the game is loaded behind it, then starts the game
+func _start_loaded_game() -> void:
+	if ScreenManager.is_loading():
+		digits_overlay.hide()
+	while ScreenManager.is_loading():
+		await get_tree().process_frame
+
+	ThemesManager.keep_default_art(ScreenManager.get_failed_paths())
+	_start_game()
 
 #no-op on mobile and in release builds, hardware sensors take over there
 #Up/Down arrow held = phone moved up/down
@@ -823,9 +970,10 @@ static func is_game_scheduled(game_number: int, play_numbers: Array) -> bool:
 	if game_number <= last_number: return play_numbers.has(game_number)
 	return game_number % last_number == 0
 
-#starts the game through GameManager so it switches to the main game screen
+#makes the stepped theme the chosen one and starts the game through GameManager so it switches to the main game screen
 func _start_game() -> void:
 	_is_starting = true
+	ThemesManager.choose_theme(_theme_index)
 	_game_start_count = _wrap_game_start_count(_game_start_count + 1)
 	_save_game_start_count()
 
