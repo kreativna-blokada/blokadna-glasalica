@@ -15,7 +15,7 @@ var _suspended_scene: Node = null
 #paths still to be requested, then the ones loading in the background
 var _queued_paths: Array[String] = []
 var _loading_paths: Array[String] = []
-#background loaded resources by path, kept in memory for load() calls until the scene they were loaded for is left
+#game resources by path, loaded in the background or kept after a round, in memory for load() calls until the start screen opens
 var _loaded_resources: Dictionary[String, Resource] = {}
 #paths that could not be loaded in the background
 var _failed_paths: Array[String] = []
@@ -40,6 +40,13 @@ func load_in_background(scene_path: String, art_paths: Array[String]) -> void:
 	_queued_paths.assign([scene_path] + art_paths)
 	set_process(true)
 
+#keeps the art already in memory, so the next round does not load it anew
+func keep_loaded_art(art_paths: Array[String]) -> void:
+	for art_path: String in art_paths:
+		var cached_art: Resource = ResourceLoader.get_cached_ref(art_path)
+		if cached_art != null:
+			_loaded_resources[art_path] = cached_art
+
 #checks whether anything is still loading in the background
 func is_loading() -> bool:
 	return not _queued_paths.is_empty() or not _loading_paths.is_empty()
@@ -55,7 +62,7 @@ func switch_scene(path, is_switch_transient: bool = false):
 #brings back the kept scene when path matches it, otherwise loads path; then keeps or frees the scene left
 func _deferred_goto_scene(path, is_switch_transient: bool):
 	var departing_scene: Node = current_scene
-	if not _loaded_resources.has(path):
+	if path == Globals.Scenes[Globals.Scene.Start]["path"]:
 		_loaded_resources.clear()
 
 	if _suspended_scene and _suspended_scene.scene_file_path == path:
@@ -68,6 +75,9 @@ func _deferred_goto_scene(path, is_switch_transient: bool):
 			_suspended_scene = null
 		# Load the new scene.
 		var scene_resource: PackedScene = ResourceLoader.load(path) as PackedScene
+		#its nodes do not hold the scene resource, so it is kept here for the next round
+		if path == Globals.Scenes[Globals.Scene.Game]["path"]:
+			_loaded_resources[path] = scene_resource
 		# Instance the new scene.
 		current_scene = scene_resource.instantiate()
 		# Add it to the active scene, as child of root.

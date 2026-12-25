@@ -109,6 +109,9 @@ const WEEK_DATES_CAPTION: String = "%s – %s"
 const TOTAL_CAPTION: String = "UKUPNO"
 const TOTAL_DATES_CAPTION: String = "cela ukupna sezona"
 
+#starts the next round from the name step and the leaderboard
+const PLAY_AGAIN: String = "IGRAJ PONOVO"
+
 #name step captions and notes; %s is the run score
 const USERNAME_TITLE: String = "TVOJE IME"
 const USERNAME_CONTINUE: String = "DALJE"
