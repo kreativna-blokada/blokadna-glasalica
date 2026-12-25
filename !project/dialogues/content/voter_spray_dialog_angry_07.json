@@ -1,0 +1,57 @@
+{
+  "root": {
+    "text": "Nema veze koji prst, samo prsnite bilo gde na ruku da požurimo.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Može, samo pružite ruku da vas naprskam.",
+        "explanation": "Pogrešno. Sprej se po pravilu nanosi na kažiprst desne šake, a ne proizvoljno na ruku.",
+        "next": "wrong_finger_warning",
+        "score": -39000
+      },
+      {
+        "text": "Procedura je jasna: sprej ide na kažiprst desne ruke.",
+        "explanation": "Ispravno. Član odbora striktno poštuje pravila o obeležavanju prsta pre davanja listića.",
+        "score": 131000
+      },
+      {
+        "text": "Gubite pravo glasa zbog nepoštovanja procedure, napustite mesto!",
+        "explanation": "Pogrešno. Član odbora treba da poduči birača o redosledu prstiju, a ne da ga odmah udalji.",
+        "next": "wrong_finger_escalation",
+        "score": -26000
+      }
+    ]
+  },
+  "wrong_finger_warning": {
+    "text": "Pravilo nalaže desni kažiprst. Drugi prst ide samo ako kažiprsta nema.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, evo desnog kažiprsta, nanesite sprej.",
+        "explanation": "Ispravno. Birač prihvata propisano pravilo i pruža tačan prst za obeležavanje.",
+        "score": 131000
+      },
+      {
+        "text": "Svejedno je koji je prst, neću da pružam kažiprst!",
+        "explanation": "Pogrešno. Odbijanje propisanog načina obeležavanja onemogućava birača da preuzme listić.",
+        "score": -39000
+      }
+    ]
+  },
+  "wrong_finger_escalation": {
+    "text": "Nema potrebe za tenzijom, samo pružite kažiprst desne ruke za sprej.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Izvinite, evo kažiprsta, obeležite me po pravilu.",
+        "explanation": "Ispravno. Birač pruža propisani prst i omogućava regularan nastavak procesa.",
+        "score": 131000
+      },
+      {
+        "text": "Neću, ili prsnite gde ja kažem ili idem bez glasanja!",
+        "explanation": "Pogrešno. Birač samovoljno odustaje od glasanja jer odbija zakonsku proceduru.",
+        "score": -39000
+      }
+    ]
+  }
+}

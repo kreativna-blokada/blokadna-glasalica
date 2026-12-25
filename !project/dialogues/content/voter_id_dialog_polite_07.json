@@ -1,0 +1,64 @@
+{
+  "root": {
+    "text": "Molim vas vaš identifikacioni dokument.",
+    "speaker": "LEFT",
+    "next": "voter_shows_phone"
+  },
+  "voter_shows_phone": {
+    "text": "Nemam karticu kod sebe, ali evo slike lične karte na telefonu.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Slika ne važi. Potreban je originalni dokument sa slikom i JMBG.",
+        "explanation": "Ispravno postupanje člana biračkog odbora. Identitet birača dokazuje se isključivo originalnim važećim dokumentom (lična karta ili pasoš), a fotografije i kopije nisu dozvoljene.",
+        "next": "voter_protests",
+        "score": 131000
+      },
+      {
+        "text": "U redu je, vidi se jasno vaša slika i JMBG, možete na spisak.",
+        "explanation": "Prekršaj člana biračkog odbora. Birački odbor ne sme da utvrđuje identitet na osnovu slike na telefonu ili fotokopije, već isključivo uvidom u originalnu ispravu.",
+        "next": "voter_proceeds_wrongly",
+        "score": -66000
+      }
+    ]
+  },
+  "voter_protests": {
+    "text": "Zar nije bitno samo da vidite podatke? Žurim na posao.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Zakon nalaže uvid u original. Vratite se sa ispravom do 20 časova.",
+        "explanation": "Ispravno i odlučno postupanje. Član biračkog odbora dosledno primenjuje izborna pravila i upućuje birača kako da ostvari biračko pravo u toku izbornog dana.",
+        "next": "voter_agrees",
+        "score": 131000
+      },
+      {
+        "text": "Dobro, ako imate i poziv za glasanje, progledaćemo kroz prste.",
+        "explanation": "Prekršaj člana biračkog odbora. Poziv za glasanje nije identifikacioni dokument niti može nadomestiti nedostatak originalne lične karte ili pasoša.",
+        "score": -66000
+      }
+    ]
+  },
+  "voter_agrees": {
+    "text": "U redu, doneću originalnu ličnu kartu kasnije.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Dogovoreno, čekamo vas, biračko mesto radi do 20 časova.",
+        "explanation": "Pravilno zaključenje komunikacije u skladu sa procedurom.",
+        "score": 131000
+      }
+    ]
+  },
+  "voter_proceeds_wrongly": {
+    "text": "Odlično, hvala vam što ne komplikujete bez potrebe.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Ipak stanite, zakon izričito zabranjuje slike, donesite original.",
+        "explanation": "Član biračkog odbora ispravlja svoju prvobitnu grešku i sprečava nezakonito glasanje pre potpisivanja u birački spisak.",
+        "score": 105000
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "root": {
+    "text": "Ako živite u (srpskom?) matriksu... pa Vas kreatori igre zamole da izađete iz simulacije i odete na Google Play Store / Apple App Store da ažurirate (tj update) app jer su dodali lepih stvari — hoćete li, jer što ne može niko možeš TrI?",
+    "speaker": "LEFT",
+    "skip_from_version": "1.2.0",
+    "choices": [
+      {
+        "text": "Nema veze da li živimo u simulaciji.. ispoštovaću vas i ažurirati aplikaciju. :)",
+        "explanation": "Igrač prihvata da ažurira aplikaciju i dobija ocenu odličan tri !",
+        "score": 3,
+        "next": "voter_asks"
+      },
+      {
+        "text": "イヤ! Ne zanimate me, neću da da ažuriram ovo čudo.. jedan app nikad sreće nemao!",
+        "explanation": "Igrač odbija da ažurira aplikaciju.. jedan app nikad sreće nemao :(",
+        "score": -1,
+        "next": "voter_asks"
+      }
+    ]
+  },
+  "voter_asks": {
+    "text": "Stavite obe šake ispod lampe. Ne žurite, moram detaljno da pregledam.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Odbijam proveru lampom, nemate pravo da mi zračite ruke.",
+        "explanation": "Pogrešno. Ako birač odbije obaveznu proveru UV lampom, birački odbor ne sme da mu omogući glasanje.",
+        "score": -39000
+      },
+      {
+        "text": "Izvolite, ali prema pravilu proverava se kažiprst desne ruke.",
+        "explanation": "Ispravno. Zakonsko pravilo nalaže proveru kažiprsta desne ruke, odnosno drugog prsta ako kažiprst nedostaje.",
+        "next": "finger_clarification",
+        "score": 131000
+      },
+      {
+        "text": "Nema problema, evo obe ruke da se uverite da nema spreja.",
+        "explanation": "Ispravno. Birač pristaje na proveru i omogućava članu odbora da utvrdi da nema tragova mastila.",
+        "next": "uv_clear",
+        "score": 131000
+      }
+    ]
+  },
+  "finger_clarification": {
+    "text": "U pravu ste, propisana je provera kažiprsta. Prst je čist, idite dalje.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Hvala. Produžavam do člana odbora koji proverava ličnu kartu.",
+        "explanation": "Ispravno. Nakon uspešne provere UV lampom, birač redovno nastavlja proceduru ka utvrđivanju identiteta.",
+        "score": 131000
+      },
+      {
+        "text": "Važno je da se poštuju pravila. Prijatan rad vam želim.",
+        "explanation": "Birač na korektan način zaključuje proveru i prelazi na sledeći korak izbornog postupka.",
+        "score": 131000
+      }
+    ]
+  },
+  "uv_clear": {
+    "text": "Nema tragova spreja ni na jednoj ruci. Možete produžiti na sledeći sto.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, prelazim na proveru ličnog dokumenta kod vašeg kolege.",
+        "explanation": "Ispravno. Birač po redovnom protokolu pristupa proveri identiteta ličnom kartom ili pasošem.",
+        "score": 131000
+      },
+      {
+        "text": "Hvala vam, nastavljam dalje ka biračkom spisku.",
+        "explanation": "Birač nastavlja izbornu proceduru u skladu sa predviđenim redosledom radnji na biračkom mestu.",
+        "score": 131000
+      }
+    ]
+  }
+}

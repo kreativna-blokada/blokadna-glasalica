@@ -1,0 +1,42 @@
+{
+  "root": {
+    "text": "Prvo uzmite ovaj glasački listić, pa ćemo vam posle naprskati sprej.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Zakon nalaže da se prvo nanese sprej, pa tek onda uruči listić.",
+        "explanation": "Ispravno, birač opominje člana odbora na redosled radnji jer se listić uručuje isključivo nakon obeležavanja sprejom.",
+        "next": "spray_first",
+        "score": 131000
+      },
+      {
+        "text": "Može tako, dajte listić da popunim pa ću svratiti po sprej.",
+        "explanation": "Pogrešno, preuzimanje listića pre nanošenja spreja predstavlja grubo kršenje propisane izborne procedure.",
+        "next": "wrong_sequence",
+        "score": -39000
+      }
+    ]
+  },
+  "spray_first": {
+    "text": "U pravu ste, izvinite. Pružite desni kažiprst pre uzimanja listića.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Izvolite ruku, pa tek onda preuzimam glasački listić.",
+        "explanation": "Ispravno, procedura se vraća u zakonske okvire obeležavanjem prsta pre uručenja izbornog materijala.",
+        "score": 131000
+      }
+    ]
+  },
+  "wrong_sequence": {
+    "text": "Stanite, ne možete iza paravana bez prethodnog obeležavanja prsta.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Evo desnog kažiprsta, nanesite sprej kako propisi nalažu.",
+        "explanation": "Ispravno, birač prihvata obeležavanje sprejom pre nego što pristupi tajnom glasanju iza paravana.",
+        "score": 105000
+      }
+    ]
+  }
+}
