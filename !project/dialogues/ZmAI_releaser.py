@@ -4,7 +4,7 @@
 #description    : Generate, pack and publish new dialogues in one run.
 #author         : Zeljko Vulovic
 #version        : 1.0
-#usage          : python3 ZmAI_releaser.py [--per-pair <n>] [--fast] [--live]
+#usage          : python3 ZmAI_releaser.py [--per-pair <n> | --level <n>] [--fast] [--live]
 #note           : Can be run from any directory. Commits and pushes only after the review question.
 #python_version :
 #====================================================================================================
@@ -16,6 +16,7 @@ pack       scramble_dialogues.py makes dialogues_content.bin, copied to the them
 publish    only the dialogue files are committed, the current branch is pushed, and the packed files
 	go to the dialogues-test branch, read by debug builds
 
+With --level <n>, only the stops and personalities with fewer than n dialogues get new ones, until each has n.
 With --per-pair 0 and no changed dialogues, the committed files go to dialogues-test as they are.
 With --live, the tested dialogues-test is copied to dialogues-live, read by released builds, and nothing else runs.
 If the default dialogues changed, they are also committed to main, read by versions 1.1.0 to 1.2.1.
@@ -36,7 +37,7 @@ def main():
 		# initialize program and retrieve arguments from command line
 		this = This()
 
-		program = Program(this._dialogues_folder, this._per_pair, this._fast, this._live)
+		program = Program(this._dialogues_folder, this._per_pair, this._level, this._fast, this._live)
 		program.execute()
 	except Failure as error:
 		sys.exit(str(error))
@@ -50,6 +51,7 @@ class This():
 		args = self.__get_arguments()
 
 		self._per_pair = args.per_pair
+		self._level = args.level
 		self._fast = args.fast
 		self._live = args.live
 		self._dialogues_folder = Path(__file__).resolve().parent
@@ -57,12 +59,16 @@ class This():
 	# get command line arguments
 	def __get_arguments(self):
 		parser = argparse.ArgumentParser(conflict_handler='resolve')
-		parser.add_argument('--per-pair', type=int, default=1, help="usage: --per-pair int, new dialogues per stop and personality, 0 only packs and publishes changed files, for example: --per-pair 2")
+		amount = parser.add_mutually_exclusive_group()
+		amount.add_argument('--per-pair', type=int, default=1, help="usage: --per-pair int, new dialogues per stop and personality, 0 only packs and publishes changed files, for example: --per-pair 2")
+		amount.add_argument('--level', type=int, help="usage: --level int, total dialogues each stop and personality should have, only the missing ones are added, for example: --level 5")
 		parser.add_argument('--fast', action='store_true', help="usage: --fast, shorter pauses between ZmAI requests")
 		parser.add_argument('--live', action='store_true', help="usage: --live, only copy the tested dialogues to the released builds, and the default ones to main")
 
 		# pack arguments
 		args = parser.parse_args()
+		if args.level is not None and args.level < 1:
+			parser.error('--level must be 1 or more')
 
 		return args
 
@@ -72,8 +78,9 @@ class Failure(Exception):
 class Program():
 
 	# initialize settings
-	def __init__(self, dialogues_folder, per_pair, fast, live):
+	def __init__(self, dialogues_folder, per_pair, level, fast, live):
 		self.__per_pair = per_pair
+		self.__level = level
 		self.__fast = fast
 		self.__live = live
 		self.__content_folder = dialogues_folder / 'content'
@@ -89,7 +96,7 @@ class Program():
 			return
 
 		if self.__per_pair > 0:
-			self.__generator.generate(self.__per_pair, self.__fast)
+			self.__generator.generate(self.__per_pair, self.__level, self.__fast)
 
 		changes = self.__repository.find_changes(self.__content_folder)
 		if not changes:
@@ -236,8 +243,9 @@ class Generator():
 		self.__updater_path = dialogues_folder / 'ZmAI_updater.py'
 
 	# run ZmAI_updater.py
-	def generate(self, per_pair, fast):
-		command = [sys.executable, str(self.__updater_path), '--per-pair', str(per_pair)]
+	def generate(self, per_pair, level, fast):
+		amount = ['--level', str(level)] if level else ['--per-pair', str(per_pair)]
+		command = [sys.executable, str(self.__updater_path), *amount]
 		if fast:
 			command.append('--fast')
 

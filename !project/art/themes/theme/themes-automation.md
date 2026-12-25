@@ -1,13 +1,13 @@
 # Theme automation
 
 Everything a CLI tool needs to produce a finished theme without manual copying. Collected from the work on themes 1 to 5 and 7 to 9.
-Open theme: 3. `N` is the theme number, `SS` the session number. All paths start at `!project/art/themes/`.
+Open theme: none, all eight are finished. `N` is the theme number, `SS` the session number. All paths start at `!project/art/themes/`.
 
 ## 1. Rules
 
 - Originals are the images with the same names in `!project/art/`, outside `themes/`. They are the only measure for size, position, pose and direction. Never measure against another theme.
-- Never change: the originals, `source/`, other themes, game code. Never commit or push.
-- `theme-N/` contains only `input/`, `output/` and `source/`. No loose images, no `fitted/`, no other folder.
+- Never change: the originals, other themes, game code. Never commit or push.
+- A finished `theme-N/` holds exactly the 32 images the game reads, with their `.import` files: 31 directly in it and `portraits.png` in `portraits/`. `input/` and `output/` exist only while the theme is being worked on. No `fitted/`, no other folder.
 - The user works with one folder per session: the command in `theme-sessions.md` collects every attachment, references included, in `theme-N/input/theme-N-session-SS/` and opens it. Never send the user to any other folder for attachments.
 - The user saves results directly in `theme-N/output/`. Before changing one, copy it to `WORK/raw/`. Then replace it in `output/` with the corrected image.
 - `WORK/` is only for the tool. The user never opens it.
@@ -16,7 +16,7 @@ Open theme: 3. `N` is the theme number, `SS` the session number. All paths start
 - Never fill in a missing image with an original. List it as missing.
 - Do not redraw an image that is already finished. Check `output/` and `WORK/raw/` first.
 - Fix faults, do not only report them. Ask nothing between steps.
-- Leave no temporary files, scripts or Godot `.import` files in `themes/`.
+- Leave no temporary files or scripts in `themes/`. Keep the `.import` files of the finished images: the game and `prod/update_art.gd` need them. Delete those in `input/` and `output/`.
 
 ## 2. Folders
 
@@ -25,25 +25,24 @@ Open theme: 3. `N` is the theme number, `SS` the session number. All paths start
 | `theme/theme-prompt.md`, `theme/theme-assets.md` | common documents, attached to every session |
 | `theme/theme-N.md` | theme document, attached to every session |
 | `theme/theme-N/SS-*.md` | complete prompt of one session, sent unchanged |
-| `theme-N/source/` | copies of the 32 originals, to which the theme is applied |
-| `theme-N/input/theme-N-session-SS/` | exact attachments of one session |
-| `theme-N/output/` | where the user saves results; after the check the corrected images, in final size, original names |
+| `!project/art/`, outside `themes/` | the 32 originals, to which the theme is applied, `../` in the commands |
+| `theme-N/`, `theme-N/portraits/` | the 32 finished images the game reads |
+| `theme-N/input/theme-N-session-SS/` | only during the work: exact attachments of one session |
+| `theme-N/output/` | only during the work: where the user saves results; after the check the corrected images, in final size, original names |
 | `WORK/raw/` | the tool's copies of the raw generated images, original names |
 | `WORK/fitted/` | the tool's images being corrected, in final size |
 
-`WORK` is `~/Desktop/theme-N-work/`, outside the project. `portraits.png` is in `portraits/` everywhere except `WORK/raw/`, where it is directly in the folder.
+`WORK` is `~/Desktop/theme-N-work/`, outside the project. `portraits.png` is in `portraits/` everywhere except in an `input/` folder and `WORK/raw/`, where it is directly in the folder.
 
-Themes 1, 2, 4, 5, 7, 8 and 9 are finished and already in this layout.
+Themes 1-5 and 7-9 are finished: 32 images each, in final size, in this layout.
 
-**Theme 3:** all 32 images are generated, but `output/` still holds them raw: not scaled, checked or repaired (section 10, steps 3-6).
-
-**Theme 6:** same layout, not processed yet. The images in `source/` are symlinks to the originals.
+**Theme 6** is today, the default look. The game shows the originals for it, so it needs no sessions. `theme-6/source/` holds only symlinks to the originals.
 
 ## 3. Sessions
 
 Attach the 3 documents and the images below, at most 10 files. Send the prompt file as the message. Use a new chat for every session.
 
-| SS | Prompt | Redraw, from `source/` | Reference, from `output/` | Files |
+| SS | Prompt | Redraw, from `!project/art/` | Reference, from `output/` | Files |
 |---|---|---|---|---|
 | 01 | `01-place` | background, room, door, door-right, plant | - | 8 |
 | 02 | `02-hosts` | table1, table2, table_list, table_spray, table_ballot | - | 8 |
@@ -51,7 +50,7 @@ Attach the 3 documents and the images below, at most 10 files. Send the prompt f
 | 04 | `04-visitors-men` | male-blue, -green, -indigo, -magenta, -red, -violet, -yellow | - | 10 |
 | 05 | `05-visitors-women-long-hair` | female_blonde_ and female_brunette_ lilac, rose, wine `_skirt` | - | 9 |
 | 06 | `06-visitors-worker-women-short-hair` | male-cap, female_shorthair_blonde_lilac_pants, female_shorthair_brunette_rose_pants | - | 6 |
-| 07 | `07-faces-row-1` | portraits, from `source/portraits/` | male-cap, -blue, -green, -indigo, -magenta, -red | 10 |
+| 07 | `07-faces-row-1` | portraits, from `!project/art/portraits/` | male-cap, -blue, -green, -indigo, -magenta, -red | 10 |
 | 08 | `08-faces-row-2` | portraits, **from `output/portraits/`** | male-violet, male-yellow, female_blonde_ lilac, rose, wine `_skirt`, female_brunette_lilac_skirt | 10 |
 | 09 | `09-faces-row-3` | portraits, **from `output/portraits/`** | female_brunette_ rose, wine `_skirt`, both female_shorthair, table1, table2 | 10 |
 | 10 | `10-faces-row-4` | portraits, **from `output/portraits/`** | table_list, table_spray, table_ballot | 7 |
@@ -277,16 +276,18 @@ Message for a repeated request:
 
 ## 10. Run for one theme
 
-1. Prepare `source/` (section 2).
+1. Check that all 32 originals are in `!project/art/`, and create `theme-N/output/portraits/` (section 2).
 2. Run sessions 01-06 in any order or at the same time, then 07-10 in order (section 3). After each: collect, name, count (section 4), then scale, check and repair (section 9). Go on to a session that needs these images only when they pass.
 3. Confirm that every image is in `output/` in its final size (sections 5 and 6).
 4. Repair what is still open (sections 7-9).
 5. Check all 32 images: name, exact size, PNG, transparency, empty frames, position of every frame and face. Lay each result half transparent over its original and look at it, all rows of the sheets.
 6. Confirm that `output/` holds exactly the 32 checked images, with `portraits.png` in `portraits/`.
-7. Check that `theme-N/` contains only `input/`, `output/` and `source/`, and delete any `.import` files in it.
-8. Move `WORK/` to the Trash once all 32 images are final. Keep it while any image is missing or wrong.
+7. Move the 32 images from `output/` to `theme-N/`, `portraits.png` to `theme-N/portraits/`, over the old ones. Keep the `.import` files that are already there.
+8. Delete `input/` and `output/` with everything in them. `prod/update_art.gd` packs every imported image below `theme-N/`, and the web build keeps the themes, so forgotten images would reach the players.
+9. Run `godot --headless --import .` from `code/`, so that the changed images are imported.
+10. Move `WORK/` to the Trash once all 32 images are final. Keep it while any image is missing or wrong.
 
-The user connects `output/` to the game. Do not copy images elsewhere for it.
+The game reads the images from `theme-N/` by itself. The Android and iOS builds leave the themes out and download them, so a changed theme must also be packed and published by the user: "Themes" in Section 4 of `README.md`.
 
 Final report, short: how many of 32 are finished, what is still wrong, what is missing, what the user must do.
 
@@ -297,4 +298,4 @@ Final report, short: how many of 32 are finished, what is still wrong, what is m
 - Not confirmed: whether it accepts up to 7 images and 3 documents in one request. If not, call the Gemini API directly from a script.
 - The API works with fixed aspect ratios. The sheets are 4.61:1 and the background is 5.33:1; the listed wide ratios are 4:1 and 8:1. Test how these two come back before running a whole theme.
 - Not confirmed: whether the API returns transparent backgrounds as the web app's downloads have.
-- First test: theme 3, `male-blue.png` from session 04, then `background.png` from session 01. Continue only if grid, transparency and proportions survive.
+- First test, with any theme: `male-blue.png` from session 04, then `background.png` from session 01, both saved outside the project. Continue only if grid, transparency and proportions survive.

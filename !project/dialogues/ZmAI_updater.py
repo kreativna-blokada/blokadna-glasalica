@@ -4,7 +4,7 @@
 #description    : Add new ZmAI-written dialogues to content/, never changing existing ones.
 #author         : Zeljko Vulovic
 #version        : 1.0
-#usage          : python3 ZmAI_updater.py [--per-pair <n>] [--fast]
+#usage          : python3 ZmAI_updater.py [--per-pair <n> | --level <n>] [--fast]
 #note           : Can be run from any directory. Needs network access. Commits nothing.
 #python_version :
 #====================================================================================================
@@ -24,6 +24,12 @@ short: one compact sample, no rules samples, the rating in its own thread.
 An incomplete or unusable ZmAI answer, or a message ZmAI refuses, is flagged in red and its pair
 retried in a new thread. Dialogues earlier runs left untracked in git, and their rated drafts,
 count toward --per-pair, so a new run continues from them.
+
+--level <n> adds dialogues only to the pairs that have fewer than n, until each has n. Pairs with
+n or more are left as they are.
+
+The update question some dialogues open with, marked with skip_from_version, is ignored: it is not
+sent to ZmAI and does not count toward the points. The files keep it.
 
 --fast spaces ZmAI requests closer; its first ZmAI failure stops the run and restarts it at the
 normal pace. --stop-order is set by that restart.
@@ -49,7 +55,7 @@ def main():
 	# initialize program and retrieve arguments from command line
 	this = This()
 
-	program = Program(this._dialogues_folder, this._per_pair, this._fast, this._stop_order)
+	program = Program(this._dialogues_folder, this._per_pair, this._level, this._fast, this._stop_order)
 	program.execute()
 
 class This():
@@ -59,6 +65,7 @@ class This():
 		args = self.__get_arguments()
 
 		self._per_pair = args.per_pair
+		self._level = args.level
 		self._fast = args.fast
 		self._stop_order = args.stop_order
 		self._dialogues_folder = Path(__file__).resolve().parent
@@ -66,12 +73,16 @@ class This():
 	# get command line arguments
 	def __get_arguments(self):
 		parser = argparse.ArgumentParser(conflict_handler='resolve')
-		parser.add_argument('--per-pair', type=int, default=1, help="usage: --per-pair int, new dialogues per stop and personality, for example: --per-pair 2")
+		amount = parser.add_mutually_exclusive_group()
+		amount.add_argument('--per-pair', type=int, default=1, help="usage: --per-pair int, new dialogues per stop and personality, for example: --per-pair 2")
+		amount.add_argument('--level', type=int, help="usage: --level int, total dialogues each stop and personality should have, only the missing ones are added, for example: --level 5")
 		parser.add_argument('--fast', action='store_true', help="usage: --fast, ZmAI requests 10-15s apart instead of 40-60s, the first ZmAI failure restarts the run at the normal pace")
 		parser.add_argument('--stop-order', default='', help="usage: --stop-order string, stops in run order, set by the --fast restart, for example: --stop-order 'Lamp,ID'")
 
 		# pack arguments
 		args = parser.parse_args()
+		if args.level is not None and args.level < 1:
+			parser.error('--level must be 1 or more')
 
 		return args
 
@@ -98,8 +109,9 @@ class UnusableAnswer(ValueError):
 class Program():
 
 	# initialize settings
-	def __init__(self, dialogues_folder, per_pair, fast, stop_order):
+	def __init__(self, dialogues_folder, per_pair, level, fast, stop_order):
 		self.__per_pair = per_pair
+		self.__level = level
 		self.__stop_order = stop_order
 		self.__info_texts_path = dialogues_folder / 'info_texts.json'
 		cache_folder = dialogues_folder / '.updater_cache'  # hidden, so Godot never imports it
@@ -132,11 +144,16 @@ class Program():
 		self.__scoring.calibrate(dialogues, max(self.__prompts.get_levels()))
 		stop_infos = json.loads(self.__info_texts_path.read_text(encoding='utf-8'))
 
+		stop_order = self.__order_stops(dialogues)
+		pairs = self.__list_missing_pairs(stop_order, dialogues) if self.__level else self.__list_pairs(stop_order)
+		if self.__level and not pairs:
+			print('Every stop and personality already has %d or more dialogues' % self.__level)
+			self.__drafts.publish()
+			return
+
 		self.__crta.refresh()
 		excerpts = self.__crta.collect_excerpts()
 
-		stop_order = self.__order_stops(dialogues)
-		pairs = self.__list_pairs(stop_order)
 		progress = RunProgress(self.__console, self.__zmai_pacer, len(pairs),
 			self.__estimate_requests(stop_infos, dialogues, excerpts))
 
@@ -174,6 +191,25 @@ class Program():
 		return [(stop, personality) for pair_round in range(self.__per_pair) for stop in stop_order
 			for personality in self.__prompts.get_personalities()
 			if pair_round >= earlier.get((stop.lower(), personality), 0)]
+
+	# list the pairs that have fewer dialogues than --level, in rounds over the stops
+	def __list_missing_pairs(self, stop_order, dialogues):
+		# rated drafts of earlier runs count too, they are added to content/ at the end of this run
+		finished, problems = self.__drafts.find_rated()
+		if problems:
+			self.__console.print_failure('✗ %d broken drafts of earlier runs not counted:\n  %s' % (len(problems), '\n  '.join(problems)))
+		counts = {}
+		for pair in [tuple(name.split('_')[1:4:2]) for name in dialogues] + finished:
+			counts[pair] = counts.get(pair, 0) + 1
+
+		pairs = [(stop, personality) for pair_round in range(self.__level) for stop in stop_order
+			for personality in self.__prompts.get_personalities()
+			if pair_round >= counts.get((stop.lower(), personality), 0)]
+		if pairs:
+			print('Leveling to %d per stop and personality, %d missing: %s' % (self.__level, len(pairs),
+				', '.join('%s/%s %d' % (stop, personality, pairs.count((stop, personality))) for stop, personality in dict.fromkeys(pairs))))
+
+		return pairs
 
 	# count the finished dialogues of earlier runs per (topic, personality); broken ones are left untouched and drafted again
 	def __count_earlier(self):
@@ -226,7 +262,8 @@ class Program():
 	def __restart(self, stop_order):
 		self.__console.wait(self.__restart_delay, 'before restarting at the normal pace')
 		print('Restarting at the normal pace, continuing from the untracked dialogues', flush=True)
-		os.execv(sys.executable, [sys.executable, __file__, '--per-pair', str(self.__per_pair), '--stop-order', ','.join(stop_order)])
+		amount = ['--level', str(self.__level)] if self.__level else ['--per-pair', str(self.__per_pair)]
+		os.execv(sys.executable, [sys.executable, __file__, *amount, '--stop-order', ','.join(stop_order)])
 
 class Console():
 
@@ -915,17 +952,25 @@ class Content():
 		self.__content_folder = dialogues_folder / 'content'
 		self.__filename = re.compile(r'voter_(\w+?)_dialog_(angry|polite)_(\d+)\.json')
 
-	# read every readable dialogue: {file stem: dialogue}
+	# read every readable dialogue without its update question: {file stem: dialogue}
 	def read(self, report_unreadable=False):
 		dialogues = {}
 		for path in self.__list_paths():
 			try:
-				dialogues[path.stem] = json.loads(path.read_text(encoding='utf-8-sig'))
+				dialogues[path.stem] = self.__remove_update_question(json.loads(path.read_text(encoding='utf-8-sig')))
 			except (OSError, ValueError) as error:
 				if report_unreadable:
 					self.__console.print_failure('✗ Skipped unreadable %s: %s' % (path.name, error))
 
 		return dialogues
+
+	# start a dialogue at its first voter line, past the question that asks players of old versions to update the game
+	def __remove_update_question(self, dialogue):
+		if 'skip_from_version' not in dialogue.get('root', {}):
+			return dialogue
+		first_id = dialogue['root']['choices'][0]['next']
+
+		return {'root': dialogue[first_id], **{node_id: node for node_id, node in dialogue.items() if node_id not in ('root', first_id)}}
 
 	# count the dialogue files
 	def count(self):
