@@ -52,6 +52,14 @@ const _MATRIX_GLYPHS: String = "0123456789Z:.\"=*+-<>¦|"
 const _NAME_GLITCH_STEP: float = 0.05
 #scrambles before the glitched name is restored
 const _NAME_GLITCH_STEPS: int = 7
+#share of its size an arrow shrinks to while held
+const _ARROW_PRESS_SCALE: float = 0.8
+#share of its size an untouched arrow keeps on the first or last theme
+const _ARROW_EDGE_SCALE: float = 0.85
+#seconds an arrow takes to go inwards when pressed
+const _ARROW_PRESS_DURATION: float = 0.05
+#seconds an arrow takes to go back outwards when let go
+const _ARROW_RELEASE_DURATION: float = 0.15
 
 #exported vars
 @export_group("Main Menu")
@@ -104,6 +112,8 @@ var _team_sequence_count: int = 0
 var _name_glitch_animation: Tween
 #ms tick of the latest difficulty switch, arrow taps closer than Configs.MenuDifficulty["tap_debounce"] to it are ignored
 var _arrow_switch_moment: int = 0
+#latest inwards or outwards movement of each arrow
+var _arrow_press_animations: Dictionary[Control, Tween] = {}
 #index in Literals.THEME_CAPTIONS of the theme shown on the themes row
 var _theme_index: int = ThemesManager.get_theme_index()
 #MenuOptionButton style box from the scene, worn on every row but the themes row
@@ -195,6 +205,8 @@ func _ready() -> void:
 	menu_option_button.gui_input.connect(_on_menu_option_button_input)
 	jump_sound.finished.connect(_on_jump_sound_finished)
 
+	left_arrow.gui_input.connect(_on_arrow_touched.bind(left_arrow))
+	right_arrow.gui_input.connect(_on_arrow_touched.bind(right_arrow))
 	left_arrow.gui_input.connect(_on_arrow_input.bind(-1))
 	right_arrow.gui_input.connect(_on_arrow_input.bind(1))
 	Signals.menu_option_selected.connect(_on_menu_option_selected)
@@ -459,6 +471,40 @@ func _hide_player_id() -> void:
 	id_label.text = Literals.ID_WORD
 	id_label.visible_characters = -1
 
+#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to its rest size once the finger lifts
+func _on_arrow_touched(event: InputEvent, arrow: Control) -> void:
+	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
+	if not touch_event: return
+
+	if touch_event.pressed:
+		_scale_arrow(arrow, _ARROW_PRESS_SCALE, _ARROW_PRESS_DURATION)
+	else:
+		#starts fully inwards, so even the quickest tap is seen
+		arrow.scale = Vector2.ONE * _ARROW_PRESS_SCALE
+		_scale_arrow(arrow, _find_arrow_rest_scale(arrow), _ARROW_RELEASE_DURATION)
+
+#moves the arrow inwards or outwards around its middle, replacing its movement still under way
+func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
+	if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
+	arrow.pivot_offset = arrow.size / 2.0
+
+	_arrow_press_animations[arrow] = create_tween()
+	_arrow_press_animations[arrow].tween_property(arrow, "scale", Vector2.ONE * target_scale, duration) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+#size of an arrow nobody touches; on the themes row the left one stays inwards on the first theme and the right one on the last
+func _find_arrow_rest_scale(arrow: Control) -> float:
+	var edge_theme_index: int = 0 if arrow == left_arrow else Literals.THEME_CAPTIONS.size() - 1
+	var is_edge_reached: bool = _menu_choice == Globals.MainMenu.Themes and _theme_index == edge_theme_index
+	return _ARROW_EDGE_SCALE if is_edge_reached else 1.0
+
+#puts both arrows to their rest size at once, a finger still on a hidden arrow never lets it go
+func _rest_arrows() -> void:
+	for arrow: Control in [left_arrow, right_arrow]:
+		if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
+		arrow.pivot_offset = arrow.size / 2.0
+		arrow.scale = Vector2.ONE * _find_arrow_rest_scale(arrow)
+
 #signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty, or steps the theme back or forward, stopping at the first and last, on the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
 func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _is_starting: return
@@ -473,6 +519,9 @@ func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _menu_choice == Globals.MainMenu.Themes:
 		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
 		_show_theme_notice()
+		#stepping away from the first or last theme lets the opposite arrow back outwards
+		var opposite_arrow: Control = left_arrow if theme_step > 0 else right_arrow
+		_scale_arrow(opposite_arrow, _find_arrow_rest_scale(opposite_arrow), _ARROW_RELEASE_DURATION)
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -511,6 +560,7 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
 	left_arrow.visible = is_selector_chosen
 	right_arrow.visible = is_selector_chosen
+	_rest_arrows()
 	theme_notice_label.visible = menu_option == Globals.MainMenu.Themes
 	_show_button_caption()
 	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
