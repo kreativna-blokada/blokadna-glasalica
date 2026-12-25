@@ -97,8 +97,10 @@ func _start_popup_closed() -> void:
 	_close_text_popup()
 	_start_round()
 
-#true when the start screen's pointing hand showed for this game; an unreadable record counts as the first game
+#true when the start screen's pointing hand showed for this game, never on a replay; an unreadable record counts as the first game
 func _is_intro_scheduled() -> bool:
+	if GameManager.is_replay(): return false
+
 	var start_record: ConfigFile = ConfigFile.new()
 	if start_record.load(Configs.HandHint["plays_record"]) != OK: return true
 	var game_start_count: int = int(start_record.get_value("plays", "game_start_count", 0))

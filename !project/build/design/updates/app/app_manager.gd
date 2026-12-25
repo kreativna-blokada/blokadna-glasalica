@@ -100,6 +100,10 @@ func _release_launch_screen() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
+#true once this app version is below the minimum, so no further round may start
+func is_update_required() -> bool:
+	return _is_force_update
+
 #turns the screen to landscape for the game; the project allows any orientation so the launch screen and the force update screen follow the phone
 func _lock_landscape() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
