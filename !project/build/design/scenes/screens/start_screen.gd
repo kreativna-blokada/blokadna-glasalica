@@ -95,6 +95,9 @@ var _card_pointer_distance: float = 0.0
 var _card_snapping_animation: Tween
 #stretches all timing once the matrix rain opens; Configs.Shake["sequence_slowdown"] in debug builds, 1.0 otherwise
 var _sequence_slowdown: float = 1.0
+#screen taps counted during the matrix rain since the game was loaded behind it
+var _skip_tap_count: int = 0
+var _countdown_animation: Tween
 #games this player started before this screen opened, kept on the device; starts over from a fixed point, see _wrap_game_start_count
 var _game_start_count: int = 0
 #menu option whose hint shows under the slogan
@@ -247,6 +250,14 @@ func _process(_delta: float) -> void:
 	if current_direction != 0.0 and current_direction != _shake_direction:
 		_count_phone_shake(current_direction)
 	_shake_direction = current_direction
+
+#counts taps anywhere during the matrix rain and keeps them from the buttons hidden under it; touch only, mouse clicks arrive as emulated touch
+func _input(event: InputEvent) -> void:
+	if not matrix_overlay.visible or not (event is InputEventScreenTouch or event is InputEventMouseButton): return
+	if not event.is_pressed(): return
+
+	get_viewport().set_input_as_handled()
+	if event is InputEventScreenTouch: _count_skip_tap()
 
 #starts game on "initiate" press as well
 func _unhandled_input(event: InputEvent) -> void:
@@ -868,12 +879,26 @@ func _play_countdown() -> void:
 	var digit_opacities: Array = Configs.Shake["digit_opacities"]
 	digits_overlay.show()
 
-	var countdown_tween: Tween = create_tween()
+	_countdown_animation = create_tween()
 	for digit: int in range(1, 4):
-		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
-		countdown_tween.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
-		countdown_tween.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
-	countdown_tween.tween_callback(_start_loaded_game)
+		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
+		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
+		_countdown_animation.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
+	_countdown_animation.tween_callback(_start_loaded_game)
+
+#counts one tap toward skipping the matrix rain; taps don't count while the game and its art still load behind it
+func _count_skip_tap() -> void:
+	if ScreenManager.is_loading(): return
+
+	_skip_tap_count += 1
+	if _skip_tap_count == Configs.Shake["skip_tap_count"]:
+		_skip_matrix_rain()
+
+#ends the matrix rain early and starts the game, the countdown neither starts nor goes on
+func _skip_matrix_rain() -> void:
+	_shake_done = false
+	if _countdown_animation: _countdown_animation.kill()
+	_start_loaded_game()
 
 #keeps the matrix rain on screen until the game is loaded behind it, then starts the game
 func _start_loaded_game() -> void:

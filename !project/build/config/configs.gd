@@ -46,6 +46,8 @@ var Shake: Dictionary[String, Variant] = {
 	"digit_opacities": [0.64, 0.64, 0.75],
 	#s each matrix text line stays on screen once the matrix rain opens, first one line then the other
 	"init_line_duration": 4.8,
+	#screen taps that skip the rest of the matrix rain and start the game, once the game is loaded behind it
+	"skip_tap_count": 3,
 	#debug builds only: stretches all timing once the matrix rain opens (sound, phone, text, countdown); 2.0 = twice as slow
 	"sequence_slowdown": 1.0,
 }
