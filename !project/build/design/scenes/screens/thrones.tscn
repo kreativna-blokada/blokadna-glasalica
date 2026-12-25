@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cfbkvwvdlf733"]
 
-[ext_resource type="Script" path="res://!project/build/design/scenes/screens/thrones.gd" id="1_thrones"]
+[ext_resource type="Script" uid="uid://bxvhddo0pb4us" path="res://!project/build/design/scenes/screens/thrones.gd" id="1_thrones"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_pixel_point"]
 
@@ -8,7 +8,7 @@
 use_colors = true
 mesh = SubResource("QuadMesh_pixel_point")
 
-[node name="Thrones" type="Control"]
+[node name="Thrones" type="Control" unique_id=1517508071]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,5 +17,5 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_thrones")
 
-[node name="PixelPoints" type="MultiMeshInstance2D" parent="."]
+[node name="PixelPoints" type="MultiMeshInstance2D" parent="." unique_id=1207654161]
 multimesh = SubResource("MultiMesh_pixel_points")
