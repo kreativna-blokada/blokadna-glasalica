@@ -150,11 +150,14 @@ enum ScoreBoard {
 }
 
 #outcome of an art update asked for on the start screen; Offered means newer art was found and waits for the player to agree to the download
+#Offline and Cancelled end only a theme download
 enum ArtUpdate {
 	Offered,
 	Updated,
 	Current,
-	Failed
+	Failed,
+	Offline,
+	Cancelled
 }
 
 #why the database did not give the player the username

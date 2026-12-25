@@ -3,6 +3,8 @@
 ##
 #description     : Packs changed textures into !project/update_art/ as an art update for released games:
 #                  godot --headless --path . -s prod/update_art.gd -- '<texture path>'...
+#                  or all art of one theme into !project/update_themes_art/theme-N/, downloaded by store builds, which leave themes out:
+#                  godot --headless --path . -s prod/update_art.gd -- --theme N
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
@@ -11,9 +13,19 @@ extends SceneTree
 const ART_DIRECTORY: String = "res://!project/art/"
 const PACK_DIRECTORY: String = "res://!project/update_art/"
 const ART_MANIFEST: String = PACK_DIRECTORY + "art_manifest.json"
+#themes 1-5 and 7-9 are packed one by one, theme 6 is the default art
+const THEMES_ART_DIRECTORY: String = ART_DIRECTORY + "themes/"
+const THEMES_PACK_DIRECTORY: String = "res://!project/update_themes_art/"
+const THEME_FOLDER_FORMAT: String = "theme-%d/"
+const DEFAULT_THEME_NUMBER: int = 6
 
 #packs the textures given on the command line and exits, with 1 if anything is wrong
 func _initialize() -> void:
+	var user_args: PackedStringArray = OS.get_cmdline_user_args()
+	if user_args.size() > 0 and user_args[0] == "--theme":
+		quit(0 if user_args.size() == 2 and _pack_theme(user_args[1].to_int()) else 1)
+		return
+
 	if not _is_previous_manifest_valid():
 		printerr("%s is not a valid manifest, restore it from git" % ART_MANIFEST)
 		quit(1)
@@ -41,19 +53,44 @@ func _collect_texture_paths() -> PackedStringArray:
 
 	for given_path: String in OS.get_cmdline_user_args():
 		var texture_path: String = given_path if given_path.begins_with("res://") else "res://" + given_path.trim_prefix("./")
-		if not texture_paths.has(texture_path):
+		#store builds have no themed art, an update listing it would be rejected as a whole
+		if texture_path.begins_with(THEMES_ART_DIRECTORY):
+			print("%s is themed art, left out; pack its theme with --theme" % texture_path)
+		elif not texture_paths.has(texture_path):
 			texture_paths.append(texture_path)
 	texture_paths.sort()
 	return texture_paths
 
-#writes the pack and its manifest; returns whether both were written
-func _pack_textures(texture_paths: PackedStringArray) -> bool:
+#writes every texture of the theme with its import settings into the theme's own pack and manifest; returns whether both were written
+func _pack_theme(theme_number: int) -> bool:
+	if theme_number < 1 or theme_number > 9 or theme_number == DEFAULT_THEME_NUMBER:
+		printerr("Give a theme number 1-5 or 7-9, theme %d is the default art" % DEFAULT_THEME_NUMBER)
+		return false
+
+	var theme_directory: String = THEMES_ART_DIRECTORY + THEME_FOLDER_FORMAT % theme_number
+	var texture_paths: PackedStringArray = _find_theme_textures(theme_directory)
+	texture_paths.sort()
+	var pack_directory: String = THEMES_PACK_DIRECTORY + THEME_FOLDER_FORMAT % theme_number
+	return _pack_textures(texture_paths, pack_directory, "theme_art_pack_%d.zip", pack_directory + "theme_art_manifest.json", true)
+
+#returns every imported image below the folder
+func _find_theme_textures(theme_directory: String) -> PackedStringArray:
+	var texture_paths: PackedStringArray = []
+	for theme_file: String in DirAccess.get_files_at(theme_directory):
+		if FileAccess.file_exists(theme_directory + theme_file + ".import"):
+			texture_paths.append(theme_directory + theme_file)
+	for theme_folder: String in DirAccess.get_directories_at(theme_directory):
+		texture_paths.append_array(_find_theme_textures(theme_directory + theme_folder + "/"))
+	return texture_paths
+
+#writes the pack and its manifest, by default the art update; a theme pack brings the import settings too, as store builds have none for themed art; returns whether both were written
+func _pack_textures(texture_paths: PackedStringArray, pack_directory: String = PACK_DIRECTORY, pack_format: String = "art_pack_%d.zip", manifest_path: String = ART_MANIFEST, is_theme_pack: bool = false) -> bool:
 	if texture_paths.is_empty():
 		printerr("No textures given")
 		return false
 
 	var art_version: int = int(Time.get_unix_time_from_system())
-	var pack_path: String = PACK_DIRECTORY + "art_pack_%d.zip" % art_version
+	var pack_path: String = pack_directory + pack_format % art_version
 	var listed_textures: Array[Dictionary] = []
 	var packed_files: PackedStringArray = []
 	for texture_path: String in texture_paths:
@@ -63,8 +100,10 @@ func _pack_textures(texture_paths: PackedStringArray) -> bool:
 		var texture_size: Vector2i = (load(texture_path) as Texture2D).get_size()
 		listed_textures.append({"path": texture_path, "width": texture_size.x, "height": texture_size.y})
 		packed_files.append(imported_path)
+		if is_theme_pack:
+			packed_files.append(texture_path + ".import")
 
-	DirAccess.make_dir_recursive_absolute(PACK_DIRECTORY)
+	DirAccess.make_dir_recursive_absolute(pack_directory)
 	var art_packer: ZIPPacker = ZIPPacker.new()
 	#the imported textures are compressed already
 	art_packer.compression_level = ZIPPacker.COMPRESSION_NONE
@@ -83,9 +122,9 @@ func _pack_textures(texture_paths: PackedStringArray) -> bool:
 		return false
 
 	var version_info: Dictionary = Engine.get_version_info()
-	var manifest_file: FileAccess = FileAccess.open(ART_MANIFEST, FileAccess.WRITE)
+	var manifest_file: FileAccess = FileAccess.open(manifest_path, FileAccess.WRITE)
 	if manifest_file == null:
-		printerr("Cannot write %s (%s)" % [ART_MANIFEST, error_string(FileAccess.get_open_error())])
+		printerr("Cannot write %s (%s)" % [manifest_path, error_string(FileAccess.get_open_error())])
 		return false
 	manifest_file.store_string(JSON.stringify({
 		"art_version": art_version,
@@ -96,7 +135,7 @@ func _pack_textures(texture_paths: PackedStringArray) -> bool:
 		"textures": listed_textures,
 	}, "\t", false) + "\n")
 
-	print("Packed %d textures, version %d -> %s (commit it with art_manifest.json to develop, then publish it as README.md Section 4 says)" % [listed_textures.size(), art_version, pack_path])
+	print("Packed %d textures, version %d -> %s (commit it with %s to develop, then publish it as README.md Section 4 says)" % [listed_textures.size(), art_version, pack_path, manifest_path.get_file()])
 	return true
 
 #returns the imported file of the texture, or "" if it is no art texture or was not imported since its last change

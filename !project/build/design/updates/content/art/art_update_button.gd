@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Blokadna Igra (kreativna.blokada@proton.me)
 ##
 #description     : Round art update button, a jumbled 3 that assembles while the newest art downloads
+#                  also assembles while a theme downloads before the game starts, a tap on it cancels that download
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
@@ -46,6 +47,7 @@ func _ready() -> void:
 	set_process(false)
 
 	pressed.connect(_on_pressed)
+	gui_input.connect(_on_gui_input)
 	Signals.art_update_progressed.connect(_on_art_update_progressed)
 	Signals.art_update_finished.connect(_on_art_update_finished)
 	Signals.scene_switched.connect(_on_scene_switched)
@@ -84,6 +86,13 @@ func _on_pressed() -> void:
 	if is_testing: _target_progress = 1.0
 	else: ArtManager.update_art()
 
+#signal gui_input => a tap cancels the theme download under way; the button takes no presses while it assembles, its gui_input still arrives
+func _on_gui_input(event: InputEvent) -> void:
+	var tap_event: InputEventMouseButton = event as InputEventMouseButton
+	if tap_event and tap_event.pressed and tap_event.button_index == MOUSE_BUTTON_LEFT and ArtManager.is_theme_downloading():
+		ArtManager.cancel_theme_download()
+		accept_event()
+
 #signal Signals.art_update_progressed => assembles as much of the 3 as there is art downloaded
 func _on_art_update_progressed(downloaded_percent: int) -> void:
 	if _is_updating: _target_progress = lerpf(Configs.ArtUpdate["check_share"], 1.0, downloaded_percent / 100.0)
@@ -95,7 +104,7 @@ func _on_art_update_finished(update_result: Globals.ArtUpdate) -> void:
 	match update_result:
 		Globals.ArtUpdate.Offered:
 			ArtManager.update_art()
-		Globals.ArtUpdate.Failed:
+		Globals.ArtUpdate.Failed, Globals.ArtUpdate.Offline, Globals.ArtUpdate.Cancelled:
 			#the tap is seen to do something even if the update fails at once
 			_has_failed = true
 			_target_progress = maxf(_shown_progress, Configs.ArtUpdate["check_share"])
@@ -103,6 +112,11 @@ func _on_art_update_finished(update_result: Globals.ArtUpdate) -> void:
 			_target_progress = 1.0
 
 #FUNCTIONS
+
+#shows the 3 and puts it together while ArtManager downloads a theme; assembling before showing, so the start screen sees the update under way once the 3 appears
+func show_theme_download() -> void:
+	_start_assembly()
+	show()
 
 #starts putting the 3 together, no tap counts until it is done
 func _start_assembly() -> void:

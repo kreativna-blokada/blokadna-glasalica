@@ -1,0 +1,57 @@
+{
+  "root": {
+    "text": "Evo vam dva listića, jedan popunite, a drugi samo ponesite napolje.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Ne dolazi u obzir, to je pokušaj kupovine glasova i bugarskog voza!",
+        "explanation": "Ispravno. Iznošenje listića ukazuje na izbornu manipulaciju (tzv. bugarski voz) i strogo je kažnjivo zakonom.",
+        "next": "board_reaction",
+        "score": 131000
+      },
+      {
+        "text": "Važi se, baš mi treba suvenir sa ovih izbora.",
+        "explanation": "Pogrešno. Iznošenje praznog listića sa biračkog mesta predstavlja grubo kršenje izbornih procedura.",
+        "score": -79000
+      },
+      {
+        "text": "Dajte mi onda tri, da ponesem i komšiji.",
+        "explanation": "Pogrešno. Svaki birač sme primiti isključivo jedan glasački listić i ne može glasati za druge.",
+        "score": -79000
+      }
+    ]
+  },
+  "board_reaction": {
+    "text": "Nemojte vikati, samo sam hteo da vam učinim ako vam zatreba.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Tražim da predsednik odbora ovo smesta unese u zapisnik kao prekršaj.",
+        "explanation": "Ispravno. Birač zahteva evidentiranje teške nepravilnosti u zvanični zapisnik o radu biračkog odbora.",
+        "next": "incident_recorded",
+        "score": 131000
+      },
+      {
+        "text": "Dobro, vratiću vam taj višak i ćutaću o ovome.",
+        "explanation": "Pogrešno. Prikrivanje pokušaja izborne prevare omogućava dalje neregularnosti na biračkom mestu.",
+        "score": -66000
+      }
+    ]
+  },
+  "incident_recorded": {
+    "text": "Predsednik odbora oduzima višak listića i unosi primedbu u zapisnik.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, sada sa jednim listićem odlazim iza paravana.",
+        "explanation": "Ispravno. Nakon što je prekršaj zabeležen i višak uklonjen, birač zakonito glasa iza paravana.",
+        "score": 131000
+      },
+      {
+        "text": "Sada ću namerno popuniti oba listića pred svima.",
+        "explanation": "Pogrešno. Glasanje sa dva listića i van paravana direktno narušava zakonitost i tajnost glasanja.",
+        "score": -79000
+      }
+    ]
+  }
+}

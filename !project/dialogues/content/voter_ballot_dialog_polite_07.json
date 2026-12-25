@@ -1,0 +1,57 @@
+{
+  "root": {
+    "text": "Izvolite listić. Nema potrebe da vam prskam sprej na prst, znam vas.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Molim vas, prvo nanesite sprej, pa mi tek onda dajte listić.",
+        "explanation": "Ispravno. Zakonska procedura nalaže da se sprej obavezno nanosi pre uručenja listića, bez obzira na poznanstvo.",
+        "next": "spray_applied",
+        "score": 131000
+      },
+      {
+        "text": "Odlično, hvala vam što ne moram da se mažem sprejom.",
+        "explanation": "Pogrešno. Nanošenje nevidljivog spreja je obavezan korak koji sprečava višestruko glasanje.",
+        "score": -39000
+      },
+      {
+        "text": "Zar ne ide prvo sprej pa tek onda listić?",
+        "explanation": "Birač sumnja u redosled radnji, pa član odbora mora da koriguje postupak.",
+        "next": "order_clarified",
+        "score": 66000
+      }
+    ]
+  },
+  "spray_applied": {
+    "text": "U pravu ste, izvinite. Pravila moraju da važe za sve birače podjednako.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Hvala. Sada kada je sprej nanet, uzimam listić i idem da glasam.",
+        "explanation": "Procedura je vraćena u zakonski okvir i birač odlazi iza paravana.",
+        "score": 131000
+      },
+      {
+        "text": "Važno je da se procedura poštuje zbog regularnosti izbora.",
+        "explanation": "Birač ispravno podseća na značaj dosledne primene izbornih pravila.",
+        "score": 105000
+      }
+    ]
+  },
+  "order_clarified": {
+    "text": "Tako je po pravilu. Samo sam hteo da ubrzam red, ali naneću vam sprej.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, nanesite sprej, pa tek onda preuzimam glasački listić.",
+        "explanation": "Birač pravilno insistira na poštovanju redosleda pre preuzimanja listića.",
+        "score": 105000
+      },
+      {
+        "text": "Ma nema veze onda, dajte listić da ne pravimo gužvu.",
+        "explanation": "Pogrešno. Preskakanje obaveznih izbornih radnji narušava integritet glasanja.",
+        "score": -39000
+      }
+    ]
+  }
+}

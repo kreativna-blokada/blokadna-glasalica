@@ -4,6 +4,7 @@
 #description     : Chosen theme holder; swaps the art of every node entering the tree for the chosen theme's copy
 #                  theme 6 is the default and keeps the art and dialogues at their default paths
 #                  only the texture a node enters the tree with is swapped; art loaded in code goes through get_themed_path()
+#                  store builds hold no themed art: ArtManager mounts a theme's downloaded pack
 #maintainer      : Zeljko
 #version         : 1.0
 #===============================================================================
@@ -41,10 +42,21 @@ func _init() -> void:
 	var saved_theme_index: Variant = theme_record.get_value("theme", "index", DEFAULT_THEME_INDEX)
 	if saved_theme_index is int and saved_theme_index >= 0 and saved_theme_index < Literals.THEME_CAPTIONS.size():
 		_theme_index = saved_theme_index
+	#the saved theme's pack is mounted before any art loads; without it the default art shows until the next game start downloads it
+	if not is_default_theme():
+		ArtManager.mount_saved_theme_art(get_theme_number())
 
 #every scene loaded from now on shows the chosen theme's art
 func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
+	Signals.theme_art_mounted.connect(_on_theme_art_mounted)
+
+#signal Signals.theme_art_mounted => forgets the default art kept for the chosen theme's missing copies, its own art can load now
+func _on_theme_art_mounted(theme_number: int) -> void:
+	if theme_number != get_theme_number(): return
+
+	_themed_paths.clear()
+	_themed_textures.clear()
 
 #signal SceneTree.node_added => swaps the node's default art for the chosen theme's copy
 func _on_node_added(added_node: Node) -> void:
@@ -76,16 +88,24 @@ func get_theme_number() -> int:
 func is_default_theme() -> bool:
 	return _theme_index == DEFAULT_THEME_INDEX
 
-#takes the theme the game starts with, kept within the themes; saves it and emits Signals.theme_changed when it differs
-func choose_theme(theme_index: int) -> void:
+#takes the theme the game starts with, kept within the themes, and saves it; a theme whose art could not be had is saved while the game plays theme 6, so the next start tries it again; emits Signals.theme_changed when the played theme differs
+func choose_theme(theme_index: int, is_default_played: bool = false) -> void:
 	theme_index = clampi(theme_index, 0, Literals.THEME_CAPTIONS.size() - 1)
-	if theme_index == _theme_index: return
+	_save_theme(theme_index)
+	var played_theme_index: int = DEFAULT_THEME_INDEX if is_default_played else theme_index
+	if played_theme_index == _theme_index: return
 
-	_theme_index = theme_index
+	_theme_index = played_theme_index
 	_themed_paths.clear()
 	_themed_textures.clear()
-	_save_theme()
 	Signals.theme_changed.emit(_theme_index)
+
+#checks whether the theme's art can be loaded: theme 6, themed art in the build, or its saved pack; mounts that pack if it is not mounted yet
+func has_theme_art(theme_index: int) -> bool:
+	if theme_index == DEFAULT_THEME_INDEX: return true
+
+	var themed_portraits: String = (THEMED_ART_FORMAT % (theme_index + 1)) + Globals.Portraits["atlas"].trim_prefix(ArtManager.ART_DIRECTORY)
+	return ResourceLoader.exists(themed_portraits, "Texture2D") or ArtManager.mount_saved_theme_art(theme_index + 1)
 
 #returns the chosen theme's copy of the default art, or the given path for theme 6, the UI, themed art and art without a copy
 func get_themed_path(art_path: String) -> String:
@@ -133,9 +153,9 @@ func _get_themed_texture(art_path: String) -> Texture2D:
 	return themed_texture
 
 #writes the chosen theme to the device so it is kept on the next start
-func _save_theme() -> void:
+func _save_theme(theme_index: int) -> void:
 	var theme_record: ConfigFile = ConfigFile.new()
-	theme_record.set_value("theme", "index", _theme_index)
+	theme_record.set_value("theme", "index", theme_index)
 	var save_error: Error = theme_record.save(THEME_RECORD)
 	if save_error != OK:
 		push_warning("ThemesManager._save_theme: cannot write %s (%s)" % [THEME_RECORD, error_string(save_error)])
