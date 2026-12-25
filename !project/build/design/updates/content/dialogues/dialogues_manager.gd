@@ -8,18 +8,21 @@
 #===============================================================================
 extends Node
 
-#scrambled content shipped inside the build as the offline fallback; same file as the hosted one
-const HOSTED_DIALOGUES: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/dialogues/dialogues_content.bin"
+#branches with the hosted content; released builds read the live one and debug builds the test one
+const LIVE_DIALOGUES_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-live/"
+const TEST_DIALOGUES_DIRECTORY: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-test/"
+const HOSTED_DIALOGUES: String = "dialogues_content.bin"
 #previous hosting location of the same content; fallback only while the current one is unreachable
 const LEGACY_HOSTED_DIALOGUES: String = "https://raw.githubusercontent.com/zeljko-vulovic/glasalica/main/dialogues.bin"
 const DOWNLOAD_TIMEOUT: float = 10.0
 
+#scrambled content shipped inside the build as the offline fallback; same file as the hosted one
 const BUILTIN_DIALOGUES: String = "res://!project/dialogues/dialogues_content.bin"
 const DIALOGUES_ETAG: String = "user://dialogues_content.etag"
 const DIALOGUES_CACHE: String = "user://dialogues_content.bin"
 
 #the same files of every theme but theme 6, the default one above; filled with the theme number
-const THEMED_HOSTED_DIALOGUES: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/dialogues/themes/theme-%d/dialogues_content.bin"
+const THEMED_HOSTED_DIALOGUES: String = "themes/theme-%d/dialogues_content.bin"
 const THEMED_BUILTIN_DIALOGUES: String = "res://!project/dialogues/themes/theme-%d/dialogues_content.bin"
 const THEMED_DIALOGUES_ETAG: String = "user://themes/theme-%d/dialogues_content.etag"
 const THEMED_DIALOGUES_CACHE: String = "user://themes/theme-%d/dialogues_content.bin"
@@ -201,7 +204,7 @@ func _on_request_completed(fetch_result: int, response_code: int, server_headers
 
 	if fetch_result != HTTPRequest.RESULT_SUCCESS or response_code != HTTPClient.RESPONSE_OK:
 		#current location unreachable or not published yet => try the previous one once; 304 means content is current
-		if response_code != HTTPClient.RESPONSE_NOT_MODIFIED and _fetched_dialogues_url == HOSTED_DIALOGUES:
+		if response_code != HTTPClient.RESPONSE_NOT_MODIFIED and _fetched_dialogues_url == _get_hosted_directory() + HOSTED_DIALOGUES:
 			_fetch_online_dialogues(LEGACY_HOSTED_DIALOGUES)
 		return
 
@@ -274,9 +277,13 @@ func _save_etag(etag_value: String) -> void:
 		return
 	etag_cache_file.store_string(etag_value)
 
+#hosted content branch: the test one for debug builds, the live one for released builds
+func _get_hosted_directory() -> String:
+	return TEST_DIALOGUES_DIRECTORY if OS.is_debug_build() else LIVE_DIALOGUES_DIRECTORY
+
 #hosted content of the chosen theme, the default one for theme 6
 func _get_hosted_url() -> String:
-	return HOSTED_DIALOGUES if ThemesManager.is_default_theme() else THEMED_HOSTED_DIALOGUES % ThemesManager.get_theme_number()
+	return _get_hosted_directory() + (HOSTED_DIALOGUES if ThemesManager.is_default_theme() else THEMED_HOSTED_DIALOGUES % ThemesManager.get_theme_number())
 
 #built-in content of the chosen theme, the default one for theme 6
 func _get_builtin_path() -> String:

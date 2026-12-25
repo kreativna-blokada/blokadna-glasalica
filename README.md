@@ -74,16 +74,25 @@ Every stop except the ballot box has dialogues, built from real situations and v
 
 ## Build scripts
 
-The project has four separate scripts — two for dialogues, one for art updates, one for exporting:
+The project has five separate scripts — three for dialogues, one for art updates, one for exporting:
 
 | Script                  | Location                   | Purpose                                                 |
 | ----------------------- | -------------------------- | ------------------------------------------------------- |
 | `ZmAI_updater.py`       | `code/!project/dialogues/` | adds ZmAI-supported voter dialogues to `content/`       |
 | `scramble_dialogues.py` | `code/!project/dialogues/` | packs the voter dialogues into scrambled `.bin` content |
+| `ZmAI_releaser.py`      | `code/!project/dialogues/` | runs the two above and publishes the dialogues          |
 | `update_art.gd`         | `code/prod/`               | packs changed textures into an art update               |
 | `export.sh`             | `code/prod/`               | headless Godot export for Android, iOS and web          |
 
 ## Running the build scripts
+
+Add, scramble and publish new dialogues in one run, from `code/` (see Section 1):
+
+```bash
+cd '!project/dialogues'
+python3 ZmAI_releaser.py          # new dialogues, to debug builds
+python3 ZmAI_releaser.py --live   # after testing, to released builds
+```
 
 Add new dialogues, from `code/` (then scramble them):
 
@@ -140,7 +149,7 @@ Needs Python 3. Can be run from any directory.
 Output:
 
 ```
-Scrambled 26 dialogues, version 1759262400 -> …/dialogues_content.bin (commit and push it to main to publish)
+Scrambled 26 dialogues, version 1759262400 -> …/dialogues_content.bin (publish it with ZmAI_releaser.py)
 ```
 
 The script exits with an error and writes nothing if the scrambling key is missing or
@@ -168,9 +177,78 @@ Changing the scrambling key means rescrambling **and** re-exporting.
 
 ### Publishing new dialogues without a new build
 
-Every build reads its dialogues from `https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/main/!project/dialogues/dialogues_content.bin`, so revised dialogues reach players as soon as the `!project/dialogues/content/voter_*.json` files are updated, the script is run, and the regenerated `dialogues_content.bin` is committed and pushed to `main`.
+The game downloads the dialogues of the chosen theme by itself, at launch and when the theme changes. It reads them from branches on GitHub that hold nothing else:
 
-Builds released before this change still read `https://raw.githubusercontent.com/zeljko-vulovic/glasalica/main/dialogues.bin`; that repository stays online until those players have updated.
+| Branch           | Read by                     |
+| ---------------- | --------------------------- |
+| `dialogues-test` | debug builds and the editor |
+| `dialogues-live` | released builds             |
+
+Both hold the same files, at the root of the branch:
+
+| File on the branch                    | In `!project/dialogues/`              | Theme        |
+| ------------------------------------- | ------------------------------------- | ------------ |
+| `dialogues_content.bin`               | `dialogues_content.bin`               | 6 (default)  |
+| `themes/theme-N/dialogues_content.bin` | `themes/theme-N/dialogues_content.bin` | 1-5 and 7-9 |
+
+Never merge these branches with any other branch, and never commit to them by hand: `ZmAI_releaser.py` creates and updates them.
+
+Run it on `develop`, from `code/`:
+
+```bash
+cd '!project/dialogues'
+python3 ZmAI_releaser.py                # one new dialogue per stop and personality, to dialogues-test
+python3 ZmAI_releaser.py --per-pair 2   # two per stop and personality
+python3 ZmAI_releaser.py --per-pair 0   # no new ones, only publish edited or already committed dialogues
+python3 ZmAI_releaser.py --fast         # shorter pauses between ZmAI requests
+python3 ZmAI_releaser.py --live         # after testing in a debug build, dialogues-test to dialogues-live
+```
+
+Without `--live`, it:
+
+1. Runs `ZmAI_updater.py`, unless `--per-pair 0` is given.
+2. Lists the new and changed dialogues and asks `[y/N]`. Any answer but `y` stops it, and the dialogues stay in `content/`; continue later with `--per-pair 0`.
+3. Asks for the commit message.
+4. Runs `scramble_dialogues.py` and copies the result to the themes that have no dialogues of their own.
+5. Commits only the dialogue files, pushes the current branch, and publishes to `dialogues-test`.
+
+With `--live`, it asks `[y/N]`, then:
+
+1. Copies `dialogues-test` to `dialogues-live`.
+2. If the default `dialogues_content.bin` differs from the one on `main`, commits only that file to `main` and pushes it. Versions 1.1.0 to 1.2.1 read it from there and know only the default dialogues, so changes to the dialogues of a single theme do not reach them.
+
+Run `git pull` on the local `main` afterwards. If merging `develop` into `main` later reports a conflict on `dialogues_content.bin`, keep the `develop` version, on `main`:
+
+```bash
+git checkout --theirs '!project/dialogues/dialogues_content.bin'
+git add '!project/dialogues/dialogues_content.bin'
+```
+
+The same by hand, without the script:
+
+1. Update the `content/voter_*.json` files and run `scramble_dialogues.py`. It writes only the default `dialogues_content.bin`; copy it over the file of each theme that has no dialogues of its own.
+2. Commit the changed files to `develop` and push it.
+3. Publish them for testing, from `code/` on `develop`, and check them in a debug build:
+
+   ```bash
+   cd '!project/dialogues'
+   DIALOGUES_TREE=$(printf '100644 blob %s\tdialogues_content.bin\n040000 tree %s\tthemes\n' "$(git rev-parse HEAD:./dialogues_content.bin)" "$(git rev-parse HEAD:./themes)" | git mktree) &&
+   DIALOGUES_COMMIT=$(git commit-tree "$DIALOGUES_TREE" -m 'Dialogues') &&
+   git push --force origin "$DIALOGUES_COMMIT":refs/heads/dialogues-test
+   ```
+
+4. Publish the tested files to the players:
+
+   ```bash
+   git fetch origin
+   git push --force origin origin/dialogues-test:refs/heads/dialogues-live
+   ```
+
+5. Push the default `dialogues_content.bin` to `main` too, for the versions released before these branches.
+
+- Only committed files are published.
+- The game ignores a file with an older version than the one it has.
+- Create both branches before the first release that reads them. Until then the game uses its built-in dialogues, and for theme 6 also tries `https://raw.githubusercontent.com/zeljko-vulovic/glasalica/main/dialogues.bin`. That repository stays online until the players of the oldest builds, which read only from it, have updated.
 
 ---
 
@@ -185,7 +263,7 @@ cd '!project/dialogues'
 ```
 
 Needs Python 3 and network access. A default run takes about 25–30 minutes.
-Run `scramble_dialogues.py` afterwards so the game gets the new dialogues.
+Run `ZmAI_releaser.py --per-pair 0` afterwards so the game gets the new dialogues (see Section 1).
 
 Output:
 
@@ -364,7 +442,7 @@ All in `code/` unless noted.
 Preset names must stay `Android`, `iOS` and `Web`. Each preset:
 
 - exports all resources and additionally includes
-  `!project/dialogues/dialogues_content.bin, runtime_credentials.cfg`
+  `!project/dialogues/dialogues_content.bin, !project/dialogues/themes/*/dialogues_content.bin, runtime_credentials.cfg`
   (`include_filter`)
 - Android: Gradle build, AAB, arm64 only, `package/unique_name`,
   `version/code`, `version/name`
@@ -487,3 +565,40 @@ git push origin $SPLIT:refs/heads/themes-art-test $SPLIT:refs/heads/themes-art-l
 - Themed pictures keep the names and dimensions of the default ones, otherwise the game rejects the theme.
 - `update_art.gd` leaves themed pictures out of an art update, store builds would reject it as a whole.
 - The previous `.zip` of a theme can be deleted with its next pack.
+
+---
+
+## 5. Start screen texts without a store release — `start_screen.json`
+
+`!project/dialogues/start_screen.json` holds the notice on the start screen, the url under it, and the title and description of each theme. It is built into the game, and on Android and iOS the game downloads a newer one at every launch. The web build gets new texts only when it is republished.
+
+| Branch              | Read by                     |
+| ------------------- | --------------------------- |
+| `start-screen-test` | debug builds and the editor |
+| `start-screen-live` | released builds             |
+
+Both hold only `start_screen.json`, at the root of the branch. Never merge them with any other branch, and never commit to them by hand: the commands below create and update them.
+
+1. Edit `!project/dialogues/start_screen.json`. The game ignores the whole file if any of these is not met:
+   - `notice`: not empty, at most 2 lines, each at most 1000 px wide on the start screen
+   - `url`: starts with `https://`, one line, at most 1000 px wide
+   - `themes`: exactly 9 entries in theme order, each with a non-empty `title` and `content`
+2. Commit it to `develop` and push it.
+3. Publish it for testing, from `code/` on `develop`, and check the start screen in a debug build:
+
+   ```bash
+   cd '!project/dialogues'
+   START_SCREEN_TREE=$(printf '100644 blob %s\tstart_screen.json\n' "$(git rev-parse HEAD:./start_screen.json)" | git mktree) &&
+   START_SCREEN_COMMIT=$(git commit-tree "$START_SCREEN_TREE" -m 'Start screen') &&
+   git push --force origin "$START_SCREEN_COMMIT":refs/heads/start-screen-test
+   ```
+
+4. Publish the tested file to the players:
+
+   ```bash
+   git fetch origin
+   git push --force origin origin/start-screen-test:refs/heads/start-screen-live
+   ```
+
+- Only the committed file is published.
+- Create both branches before the first release that reads them. Until then the game shows its built-in texts.
