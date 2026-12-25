@@ -8,10 +8,10 @@
 #===============================================================================
 extends Node
 
-#the notice, the url under it and the themes, published through the dialogue branches
+#the notice, the url under it and the themes, published through the start screen branches
 #released builds read the live one and debug builds the test one
-const LIVE_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-live/start_screen.json"
-const TEST_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/dialogues-test/start_screen.json"
+const LIVE_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/start-screen-live/start_screen.json"
+const TEST_START_SCREEN: String = "https://raw.githubusercontent.com/kreativna-blokada/blokadna-glasalica/start-screen-test/start_screen.json"
 const DOWNLOAD_TIMEOUT: float = 10.0
 
 const SAVED_START_SCREEN: String = "user://start_screen.json"
