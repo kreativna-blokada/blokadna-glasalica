@@ -46,13 +46,17 @@ var Shake: Dictionary[String, Variant] = {
 	"digit_opacities": [0.64, 0.64, 0.75],
 	#s each matrix text line stays on screen once the matrix rain opens, first one line then the other
 	"init_line_duration": 4.8,
+	#screen taps that skip the rest of the matrix rain and start the game, once the game is loaded behind it
+	"skip_tap_count": 3,
 	#debug builds only: stretches all timing once the matrix rain opens (sound, phone, text, countdown); 2.0 = twice as slow
 	"sequence_slowdown": 1.0,
 }
 
 var HandHint: Dictionary[String, Variant] = {
-	#game starts (1 = the first game) on which the pointing hand shows how to move the ballot, never after the last one
-	"play_numbers": [1, 2, 5, 8, 12, 16, 20, 25],
+	#game starts (1 = the first game) on which the pointing hand and the intro popup show, then every last number of games (10, 15, 20...)
+	"play_numbers": [1, 2, 3, 4, 5],
+	#game starts on which the matrix rain plays, then every last number of games (4, 6, 8...)
+	"matrix_play_numbers": [1, 2],
 	#device file holding how many games this player has started
 	"plays_record": "user://hint_plays.cfg",
 }
@@ -75,7 +79,7 @@ var CardDrag: Dictionary[String, Variant] = {
 
 var MenuDifficulty: Dictionary[String, Variant] = {
 	#ClickCounterLabel font size while the difficulty row is chosen, small enough for the longest difficulty text to fit the MenuOptionButton
-	"font_size": 80,
+	"font_size": 50,
 	#s the arrows ignore further taps after switching the difficulty
 	"tap_debounce": 0.1,
 }
@@ -151,6 +155,8 @@ var AnswerLock: Dictionary[String, Variant] = {
 	"padlock_opacity": 0.75,
 	#px height of the padlock
 	"padlock_height": 40.0,
+	#px added to the padlock shackle stroke, making up for the edge softening Godot 4.7 removed
+	"padlock_shackle_extra_width": 1.0,
 	#px from the answer's right edge to the padlock centre
 	"padlock_right_offset": 28.0,
 	#s the padlock shackle takes to spring open on unlock
@@ -271,6 +277,38 @@ var Leaderboard: Dictionary[String, Variant] = {
 	#h added to UTC to pick the day a run's daily leaderboard is stored under; fixed, so in summer time the day
 	#turns at 01:00 local; must match the 3600000 ms in the database rules
 	"day_utc_offset": 1,
+}
+
+var ForceUpdate: Dictionary[String, Variant] = {
+	#s before the minimum version request gives up and the game goes on
+	"request_timeout": 10.0,
+	#s the start screen stays covered by the launch screen while waiting for the minimum version; later answers still replace it
+	"launch_screen_wait": 1.0,
+	#store page the update button opens on Android
+	"android_store_url": "https://play.google.com/store/apps/details?id=org.itblokada.glasalica",
+	#store page the update button opens on iOS
+	"ios_store_url": "https://apps.apple.com/app/id6817350823",
+}
+
+var ArtUpdate: Dictionary[String, Variant] = {
+	#s without new data before the request for the newest art version gives up
+	"manifest_stall_timeout": 10.0,
+	#s without new data before the art pack download gives up; a slow download that keeps going is never cut off
+	"pack_stall_timeout": 20.0,
+	#s the result stays over the screen when the start screen button is not in sight
+	"notice_duration": 3.0,
+	#s the start screen button takes to assemble at the fastest; a slower download slows it down
+	"assembly_duration": 4.0,
+	#share of the assembly played while the game asks for the newest art, the download fills the rest
+	"check_share": 0.125,
+	#how visible the lines between the tiles of the button are until the art is updated
+	"seam_opacity": 0.22,
+	#s the lines between the tiles take to fade once the art is updated
+	"seam_fade_duration": 0.6,
+	#seconds the whole 3 stays on screen before the menu comes back
+	"whole_numeral_duration": 1.0,
+	#s between two dots of the caption shown while the art updates
+	"dot_duration": 0.4,
 }
 
 var IdReveal: Dictionary[String, Variant] = {

@@ -39,6 +39,10 @@ func set_difficulty(difficulty: Difficulty) -> void:
 	_difficulty = difficulty
 	_timers_enabled = difficulty != Difficulty.EASY
 
+#returns the difficulty picked on the start screen
+func get_difficulty() -> Difficulty:
+	return _difficulty
+
 func are_timers_enabled() -> bool:
 	return _timers_enabled
 

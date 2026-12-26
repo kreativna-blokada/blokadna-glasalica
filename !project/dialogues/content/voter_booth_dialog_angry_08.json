@@ -1,0 +1,47 @@
+{
+  "root": {
+    "text": "Primetio sam da iza paravana slikate telefonom svoj popunjen listić.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Moj listić, moja stvar. Imam pravo da slikam za koga sam glasao!",
+        "explanation": "Pogrešno. Fotografisanje glasačkog listića je izričito zabranjeno jer narušava tajnost glasanja i često ukazuje na pritisak ili kupovinu glasova.",
+        "next": "controller_warns",
+        "score": -52000
+      },
+      {
+        "text": "Izvinite, nisam znao da je zabranjeno. Obrisao sam sliku odmah.",
+        "explanation": "Ispravno. Birač prihvata upozorenje, uklanja fotografiju i poštuje tajnost izbornog procesa.",
+        "next": "resolution_correct",
+        "score": 105000
+      }
+    ]
+  },
+  "controller_warns": {
+    "text": "Slikanje listića krši tajnost glasanja. Prekinućemo glasanje i zvati policiju.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, evo brišem fotografiju iz telefona pred vama.",
+        "explanation": "Ispravno. Birač otklanja nepravilnost i omogućava nastavak regularnog glasanja.",
+        "score": 105000
+      },
+      {
+        "text": "Baš me briga, moram da pošaljem dokaz šefu da sam glasao!",
+        "explanation": "Pogrešno. Slikanje kao dokaz glasanja predstavlja tešku povredu slobode izbora i povlači reakciju odbora i unošenje u zapisnik.",
+        "score": -52000
+      }
+    ]
+  },
+  "resolution_correct": {
+    "text": "Hvala. Molim vas, presavijte listić i ubacite ga u glasačku kutiju.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Razumem, ubacujem listić u kutiju. Prijatan dan.",
+        "explanation": "Ispravno. Birač završava glasanje u skladu sa procedurom.",
+        "score": 131000
+      }
+    ]
+  }
+}

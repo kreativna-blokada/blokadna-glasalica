@@ -1,0 +1,67 @@
+{
+  "root": {
+    "text": "Dobar dan, pripremite važeću ličnu kartu ili pasoš radi provere identiteta.",
+    "speaker": "LEFT",
+    "next": "voter_reply"
+  },
+  "voter_reply": {
+    "text": "Udala sam se i u novoj ličnoj mi je novo prezime, a u spisku staro. Mogu li glasati?",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Možete, proverićemo birački spisak pod starim prezimenom uz JMBG.",
+        "explanation": "Ispravno postupanje. Prema pravilima RIK-a, ako je birač menjao prezime, birački odbor ga traži u izvodu pod ranijim prezimenom. Glasanje se omogućava ako se poklapaju slika i JMBG.",
+        "next": "voter_understands",
+        "score": 131000
+      },
+      {
+        "text": "Ne može. Podaci u ispravi i u biračkom spisku moraju biti identični.",
+        "explanation": "Prekršaj / nepravilno postupanje biračkog odbora. Odbijanje birača zbog različitog prezimena usled promene je suprotno pravilima RIK-a ukoliko se JMBG i slika podudaraju.",
+        "next": "voter_argues",
+        "score": -39000
+      },
+      {
+        "text": "Nema problema, ne moramo ni da proveravamo matični broj, samo prođite.",
+        "explanation": "Prekršaj biračkog odbora. Član odbora je dužan da uporedi sliku i potvrdi da je JMBG u ispravi identičan onom u izvodu iz biračkog spiska pre glasanja.",
+        "next": "voter_passes",
+        "score": -52000
+      }
+    ]
+  },
+  "voter_understands": {
+    "text": "Evo moje nove lične karte, JMBG je isti. Hvala vam na razumevanju.",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Podaci se poklapaju. Izvolite, potpišite se u izvod iz biračkog spiska.",
+        "explanation": "Pravilno sprovedena procedura identifikacije i upućivanja birača na potpisivanje.",
+        "score": 131000
+      },
+      {
+        "text": "Sledeći put ažurirajte podatke na vreme da ne gubimo vreme.",
+        "explanation": "Neprofesionalna i nepotrebna primedba člana biračkog odbora, iako je sam postupak formalno sproveden.",
+        "score": -26000
+      }
+    ]
+  },
+  "voter_argues": {
+    "text": "Ali moj matični broj je isti, promenila sam samo prezime nakon udaje!",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "U pravu ste, izvinite. Proverićemo vas u spisku pod starim prezimenom.",
+        "explanation": "Ispravka greške. Član biračkog odbora koriguje postupak u skladu sa zvaničnim pravilima RIK-a.",
+        "score": 105000
+      },
+      {
+        "text": "Rekao sam ne može. Napustite biračko mesto odmah!",
+        "explanation": "Grubo kršenje izbornih pravila i nezakonito uskraćivanje biračkog prava građaninu koji ispunjava uslove za glasanje.",
+        "score": -39000
+      }
+    ]
+  },
+  "voter_passes": {
+    "text": "Odlično, hvala vam što ne pravite proceduru oko običnog prezimena.",
+    "speaker": "RIGHT"
+  }
+}

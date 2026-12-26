@@ -201,8 +201,10 @@ func _on_multi_choice_dialog_finish(choice: int) -> void:
 
 	_submit_choice(choice)
 
-#reports the pick and moves on
+#reports the pick, drops any pending one and moves on
 func _submit_choice(choice: int) -> void:
+	_pending_choice_index = -1
+
 	var dialog_descriptor := _current_node.get_dialog_descriptor()
 	var best_score: int = dialog_descriptor.choices.map(func(choice_descriptor): return choice_descriptor.score).max()
 	var is_best_choice: bool = dialog_descriptor.choices[choice].score == best_score

@@ -29,6 +29,7 @@ mouse_filter = 2
 script = ExtResource("1_ofvoe")
 
 [node name="LeftSpeaker" type="TextureRect" parent="." unique_id=718175500]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.25
@@ -42,12 +43,12 @@ offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(210, 210)
-texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 flip_h = true
 
 [node name="RightSpeaker" type="TextureRect" parent="." unique_id=1528912421]
+texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.75
@@ -61,7 +62,6 @@ offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(210, 210)
-texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 

@@ -1,15 +1,13 @@
 [gd_scene format=3 uid="uid://ds02u7r8egoqj"]
 
 [ext_resource type="Script" uid="uid://mmt8ucftmisr" path="res://!project/build/design/scenes/overlays/popups/game_summary.gd" id="1_bs6ff"]
-[ext_resource type="Script" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="2_pixel_box"]
-[ext_resource type="Script" path="res://!project/build/design/scenes/overlays/popups/summary_score_bar.gd" id="3_score_bar"]
+[ext_resource type="Script" uid="uid://ccfewk3ofj2cy" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="2_pixel_box"]
+[ext_resource type="Script" uid="uid://bwybvcms3siro" path="res://!project/build/design/scenes/overlays/popups/summary_score_bar.gd" id="3_score_bar"]
 [ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="4_sans"]
 
-[sub_resource type="FontVariation" id="FontVariation_sans"]
-base_font = ExtResource("4_sans")
-spacing_glyph = 2
-
 [sub_resource type="StyleBox" id="StyleBox_panel"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 48.0
 content_margin_top = 43.0
 content_margin_right = 48.0
@@ -23,6 +21,10 @@ shadow_offset = Vector2(10, 10)
 inset_color = Color(0.847059, 0.803922, 0.690196, 1)
 inset_width = 8
 
+[sub_resource type="FontVariation" id="FontVariation_sans"]
+base_font = ExtResource("4_sans")
+spacing_glyph = 2
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_list"]
 content_margin_left = 5.0
 content_margin_top = 5.0
@@ -35,12 +37,6 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll"]
-content_margin_left = 20.0
-bg_color = Color(0.894118, 0.866667, 0.796078, 1)
-border_width_left = 5
-border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grabber"]
 content_margin_left = 20.0
 bg_color = Color(0.54902, 0.517647, 0.447059, 1)
@@ -48,6 +44,12 @@ border_width_left = 5
 border_width_top = 5
 border_width_right = 5
 border_width_bottom = 5
+border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scroll"]
+content_margin_left = 20.0
+bg_color = Color(0.894118, 0.866667, 0.796078, 1)
+border_width_left = 5
 border_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 
 [sub_resource type="Theme" id="Theme_list"]
@@ -58,6 +60,8 @@ VScrollBar/styles/scroll = SubResource("StyleBoxFlat_scroll")
 VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_scroll")
 
 [sub_resource type="StyleBox" id="StyleBox_continue"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
@@ -69,6 +73,8 @@ border_width = 8
 dashed = true
 
 [sub_resource type="StyleBox" id="StyleBox_continue_pressed"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
@@ -81,7 +87,7 @@ dashed = true
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
-[node name="GameSummary" type="Control"]
+[node name="GameSummary" type="Control" unique_id=2101775761]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -90,7 +96,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_bs6ff")
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=290371191]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -103,15 +109,15 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBox_panel")
 
-[node name="Layout" type="VBoxContainer" parent="Panel"]
+[node name="Layout" type="VBoxContainer" parent="Panel" unique_id=1012694274]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Header" type="HBoxContainer" parent="Panel/Layout"]
+[node name="Header" type="HBoxContainer" parent="Panel/Layout" unique_id=979556757]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="TitleLabel" type="Label" parent="Panel/Layout/Header"]
+[node name="TitleLabel" type="Label" parent="Panel/Layout/Header" unique_id=522951794]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -120,11 +126,11 @@ theme_override_fonts/font = SubResource("FontVariation_sans")
 theme_override_font_sizes/font_size = 51
 text = "ODGOVORI"
 
-[node name="Score" type="HBoxContainer" parent="Panel/Layout/Header"]
+[node name="Score" type="HBoxContainer" parent="Panel/Layout/Header" unique_id=214935613]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="PercentLabel" type="Label" parent="Panel/Layout/Header/Score"]
+[node name="PercentLabel" type="Label" parent="Panel/Layout/Header/Score" unique_id=1010852348]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
@@ -132,7 +138,7 @@ theme_override_fonts/font = ExtResource("4_sans")
 theme_override_font_sizes/font_size = 33
 text = "0%"
 
-[node name="ScoreBar" type="Control" parent="Panel/Layout/Header/Score"]
+[node name="ScoreBar" type="Control" parent="Panel/Layout/Header/Score" unique_id=1924676956]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 39)
 layout_mode = 2
@@ -140,18 +146,18 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_score_bar")
 
-[node name="List" type="PanelContainer" parent="Panel/Layout"]
+[node name="List" type="PanelContainer" parent="Panel/Layout" unique_id=2142058376]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_list")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/Layout/List"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/Layout/List" unique_id=1843910721]
 layout_mode = 2
 theme = SubResource("Theme_list")
 horizontal_scroll_mode = 0
 scroll_deadzone = 20
 
-[node name="ListMargin" type="MarginContainer" parent="Panel/Layout/List/ScrollContainer"]
+[node name="ListMargin" type="MarginContainer" parent="Panel/Layout/List/ScrollContainer" unique_id=1654879479]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 20
@@ -159,25 +165,25 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 25
 theme_override_constants/margin_bottom = 25
 
-[node name="Answers" type="VBoxContainer" parent="Panel/Layout/List/ScrollContainer/ListMargin"]
+[node name="Answers" type="VBoxContainer" parent="Panel/Layout/List/ScrollContainer/ListMargin" unique_id=1192793290]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="ContinueButton" type="Button" parent="Panel/Layout"]
+[node name="ContinueButton" type="Button" parent="Panel/Layout" unique_id=230003100]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
-theme_override_colors/font_hover_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 theme_override_colors/font_pressed_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_hover_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 theme_override_fonts/font = SubResource("FontVariation_sans")
 theme_override_font_sizes/font_size = 51
-theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 theme_override_styles/normal = SubResource("StyleBox_continue")
-theme_override_styles/hover = SubResource("StyleBox_continue")
 theme_override_styles/pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/hover = SubResource("StyleBox_continue")
 theme_override_styles/hover_pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "DALJE"

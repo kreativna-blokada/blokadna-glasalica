@@ -91,7 +91,7 @@ Nema dodatnog materijala, osloni se na svoju bazu znanja Crte.
 Mesta: `$answer_levels`, `$dialogue`.
 
 ~~~
-Oceni svaki odgovor u ovom dijalogu jednim nivoom sa skale. Ispravni odgovori dobijaju pozitivan nivo, a pogrešni negativan, čija veličina zavisi od težine prekršaja.
+Ovo je dijalog o izbornoj proceduri na biračkom mestu u Srbiji. Oceni, prema izbornim pravilima, svaki odgovor u njemu jednim nivoom sa skale. Ispravni odgovori dobijaju pozitivan nivo, a pogrešni negativan, čija veličina zavisi od težine prekršaja.
 
 $answer_levels
 

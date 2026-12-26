@@ -642,10 +642,15 @@ theme_override_font_sizes/font_size = 27
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="BackButton" type="Button" parent="Panel/Layout" unique_id=837219500]
+[node name="Buttons" type="HBoxContainer" parent="Panel/Layout" unique_id=1582640973]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BackButton" type="Button" parent="Panel/Layout/Buttons" unique_id=837219500]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
 theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
 theme_override_colors/font_focus_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
@@ -662,6 +667,28 @@ theme_override_styles/hover_pressed = SubResource("StyleBox_continue_pressed")
 theme_override_styles/disabled = SubResource("StyleBox_continue")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "NAZAD"
+
+[node name="ReplayButton" type="Button" parent="Panel/Layout/Buttons" unique_id=1347285096]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_focus_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_pressed_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_hover_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_colors/font_disabled_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_fonts/font = SubResource("FontVariation_sans")
+theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("StyleBox_continue")
+theme_override_styles/pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/hover = SubResource("StyleBox_continue")
+theme_override_styles/hover_pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/disabled = SubResource("StyleBox_continue")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "IGRAJ PONOVO"
 
 [node name="Snackbar" type="PanelContainer" parent="." unique_id=2140589428]
 unique_name_in_owner = true

@@ -51,6 +51,8 @@ const RUN_DAYS_FETCH_KEY: String = "run_days"
 #private vars
 var _run_points: int = LeaderboardManager.NO_RUN_POINTS_PENDING
 var _is_submitting: bool = false
+#true once this visit told the learning run score, which a resent older score must not replace
+var _is_learning_told: bool = false
 var _selected_board: Globals.ScoreBoard = Globals.ScoreBoard.Daily
 #periods of each tab, latest first
 var _board_periods: Dictionary[Globals.ScoreBoard, Array] = {}
@@ -112,6 +114,7 @@ var _rank_count_caps: Dictionary[Globals.ScoreBoard, int] = {
 @onready var _snackbar: PanelContainer = %Snackbar
 @onready var _snackbar_label: Label = %SnackbarLabel
 @onready var _back_button: Button = %BackButton
+@onready var _replay_button: Button = %ReplayButton
 @onready var _rewards_screen: RewardsScreen = %RewardsScreen
 
 #CALLBACKS
@@ -126,6 +129,8 @@ func _ready() -> void:
 	_title_label.text = Literals.BOARD_TITLE
 	_rewards_button.text = Literals.BOARD_REWARDS
 	_back_button.text = Literals.BOARD_BACK
+	_replay_button.text = Literals.PLAY_AGAIN
+	_replay_button.visible = GameManager.is_leaderboard_after_round()
 	_own_chip_style = _rank_chip.get_theme_stylebox("panel")
 	_own_chip_text_color = _chip_rank_label.get_theme_color("font_color")
 	for score_board in _board_tabs:
@@ -139,6 +144,7 @@ func _ready() -> void:
 	_note_popup_panel.gui_input.connect(_on_note_popup_input)
 	_rewards_button.pressed.connect(_on_rewards_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
+	_replay_button.pressed.connect(GameManager.restart_game)
 
 	Signals.run_days_fetched.connect(_on_run_days_fetched)
 	Signals.ranks_fetched.connect(_on_ranks_fetched)
@@ -160,11 +166,11 @@ func _ready() -> void:
 		_show_selected_period()
 		return
 
-	#a run score still waiting, e.g. after a failed submit, goes out once the player has a name
-	_run_points = LeaderboardManager.get_run_points()
+	#a challenge score still waiting, e.g. after a failed submit, goes out once the player has a name
+	_run_points = LeaderboardManager.get_unsent_points()
 	if _run_points != LeaderboardManager.NO_RUN_POINTS_PENDING and LeaderboardManager.is_valid_username(LeaderboardManager.get_username()):
 		_is_submitting = true
-		LeaderboardManager.submit_score(_run_points)
+		LeaderboardManager.submit_unsent_points()
 
 	_show_selected_period()
 	LeaderboardManager.fetch_run_days(FETCH_KEY % [RUN_DAYS_FETCH_KEY, _fetch_generation])
@@ -473,8 +479,8 @@ func _on_period_fetched(fetch_key: String, fetch_succeeded: bool, fetched_value:
 #shows the learning run score and drops it, as learning runs never reach the leaderboard
 func _show_learning_points() -> void:
 	_show_snackbar(Literals.LEARNING_SCORE_MESSAGE % DialogScoreCalculator.format_points(_run_points))
-	LeaderboardManager.clear_stored_points()
-	_run_points = LeaderboardManager.NO_RUN_POINTS_PENDING
+	LeaderboardManager.clear_run_points()
+	_is_learning_told = true
 
 #signal Signals.score_submitted => a waiting run score sent from here; once stored, the boards are fetched anew to hold it,
 #also when a higher all-time score was kept, since today's board may still have taken the run; a failed send or a kept higher score is noted
@@ -487,10 +493,9 @@ func _on_score_submitted(submit_result: Globals.ScoreSubmit) -> void:
 		_show_submit_note(Literals.FAILED_MESSAGE % formatted_points)
 		return
 
-	LeaderboardManager.clear_stored_points()
 	if submit_result == Globals.ScoreSubmit.Accepted:
 		SoundManager.play_stinger(Globals.Sound.Points)
-	else:
+	elif not _is_learning_told:
 		_show_snackbar(Literals.SCORE_HIGHER_MESSAGE % formatted_points)
 	_fetch_generation += 1
 	_period_entries.clear()

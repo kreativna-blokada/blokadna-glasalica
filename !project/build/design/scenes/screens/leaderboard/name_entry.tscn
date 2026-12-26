@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://b15uuj432anht"]
 
-[ext_resource type="Script" path="res://!project/build/design/scenes/screens/leaderboard/name_entry.gd" id="1_name"]
+[ext_resource type="Script" uid="uid://dqsnc0yy8t53e" path="res://!project/build/design/scenes/screens/leaderboard/name_entry.gd" id="1_name"]
 [ext_resource type="Script" uid="uid://ccfewk3ofj2cy" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="2_pixel_box"]
 [ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="3_sans"]
 [ext_resource type="FontFile" uid="uid://b7wgk25vccvfr" path="res://!project/art/UI/DejaVuLGCSansMono-Bold.ttf" id="4_mono_bold"]
 [ext_resource type="FontFile" uid="uid://w8p5mlgowyma" path="res://!project/art/UI/DejaVuLGCSansMono.ttf" id="5_mono"]
-[ext_resource type="Script" path="res://!project/build/design/scenes/overlays/popups/pixel_spinner.gd" id="6_spinner"]
+[ext_resource type="Script" uid="uid://d237ui0ahcayo" path="res://!project/build/design/scenes/overlays/popups/pixel_spinner.gd" id="6_spinner"]
 [ext_resource type="Texture2D" uid="uid://bfux1anwob0q8" path="res://!project/art/UI/leaderboard/star.svg" id="7_star"]
 [ext_resource type="Texture2D" uid="uid://ctlycc1wl61ws" path="res://!project/art/UI/leaderboard/pencil.svg" id="8_pencil"]
 [ext_resource type="Texture2D" uid="uid://cbajvjv08cmqv" path="res://!project/art/UI/leaderboard/arrow_continue.svg" id="9_arrow"]
@@ -276,10 +276,15 @@ theme_override_fonts/font = ExtResource("5_mono")
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="ContinueButton" type="Button" parent="Panel/Layout/Body/Content" unique_id=1827664625]
+[node name="Buttons" type="HBoxContainer" parent="Panel/Layout/Body/Content" unique_id=1450826317]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ReplayButton" type="Button" parent="Panel/Layout/Body/Content/Buttons" unique_id=1236094758]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 126)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBox_continue")
 theme_override_styles/pressed = SubResource("StyleBox_continue_pressed")
@@ -287,7 +292,53 @@ theme_override_styles/hover = SubResource("StyleBox_continue_hover")
 theme_override_styles/hover_pressed = SubResource("StyleBox_continue_pressed")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 
-[node name="ContinueContent" type="HBoxContainer" parent="Panel/Layout/Body/Content/ContinueButton" unique_id=1369094941]
+[node name="ReplayLabel" type="Label" parent="Panel/Layout/Body/Content/Buttons/ReplayButton" unique_id=1619370842]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
+theme_override_fonts/font = SubResource("FontVariation_wide")
+theme_override_font_sizes/font_size = 51
+text = "IGRAJ PONOVO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReplaySpinner" type="Control" parent="Panel/Layout/Body/Content/Buttons/ReplayButton" unique_id=1903527461]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -33.0
+offset_top = -33.0
+offset_right = 33.0
+offset_bottom = 33.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_spinner")
+block_size = 20.0
+
+[node name="ContinueButton" type="Button" parent="Panel/Layout/Body/Content/Buttons" unique_id=1827664625]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 126)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_continue")
+theme_override_styles/pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/hover = SubResource("StyleBox_continue_hover")
+theme_override_styles/hover_pressed = SubResource("StyleBox_continue_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="ContinueContent" type="HBoxContainer" parent="Panel/Layout/Body/Content/Buttons/ContinueButton" unique_id=1369094941]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -299,7 +350,7 @@ mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="ContinueLabel" type="Label" parent="Panel/Layout/Body/Content/ContinueButton/ContinueContent" unique_id=1153183850]
+[node name="ContinueLabel" type="Label" parent="Panel/Layout/Body/Content/Buttons/ContinueButton/ContinueContent" unique_id=1153183850]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.0862745, 0.0862745, 0.0862745, 1)
@@ -307,13 +358,13 @@ theme_override_fonts/font = SubResource("FontVariation_wide")
 theme_override_font_sizes/font_size = 51
 text = "DALJE"
 
-[node name="ContinueArrow" type="TextureRect" parent="Panel/Layout/Body/Content/ContinueButton/ContinueContent" unique_id=173866701]
+[node name="ContinueArrow" type="TextureRect" parent="Panel/Layout/Body/Content/Buttons/ContinueButton/ContinueContent" unique_id=173866701]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("9_arrow")
 stretch_mode = 3
 
-[node name="Spinner" type="Control" parent="Panel/Layout/Body/Content/ContinueButton" unique_id=588102308]
+[node name="Spinner" type="Control" parent="Panel/Layout/Body/Content/Buttons/ContinueButton" unique_id=588102308]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

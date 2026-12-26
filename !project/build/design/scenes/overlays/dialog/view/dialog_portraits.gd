@@ -1,6 +1,6 @@
 class_name DialogPortraits
 
-#atlas of all dialog busts, loaded on the first bust asked for
+#atlas of all dialog busts in the chosen theme, loaded on the first bust asked for and again once the theme changes
 static var _atlas: Texture2D
 
 #bust of the voter variant, the cap voter standing in for a variant without one like it does for the room sprite
@@ -18,8 +18,9 @@ static func get_staff_portrait(stop_name: String) -> AtlasTexture:
 
 #the atlas cell as its own texture
 static func _get_cell_texture(cell: Vector2i) -> AtlasTexture:
-	if _atlas == null:
-		_atlas = load(Globals.Portraits["atlas"])
+	var atlas_path: String = ThemesManager.get_themed_path(Globals.Portraits["atlas"])
+	if _atlas == null or _atlas.resource_path != atlas_path:
+		_atlas = load(atlas_path)
 	var cell_size: Vector2 = _atlas.get_size() / Vector2(Globals.Portraits["columns"], Globals.Portraits["rows"])
 	var cell_texture := AtlasTexture.new()
 	cell_texture.atlas = _atlas
