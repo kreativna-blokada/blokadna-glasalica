@@ -40,6 +40,11 @@ var _player_id: String = ""
 var _username: String = ""
 var _username_regex: RegEx = RegEx.create_from_string(NAME_PATTERN)
 var _run_points: int = NO_RUN_POINTS_PENDING
+#highest challenge score not stored yet, kept through later rounds until a submit gets it through
+var _unsent_points: int = NO_RUN_POINTS_PENDING
+#highest of those scores from the latest day played, for the daily leaderboard, and that day
+var _unsent_daily_points: int = NO_RUN_POINTS_PENDING
+var _unsent_day: int = NO_RUN_DAY
 #a run score the database turned down for the player's higher best, until the leaderboard has told the player
 var _declined_points: int = NO_RUN_POINTS_PENDING
 #successful GET answers by request endpoint, {msec, fetch_result, response_code, server_headers, server_body}
@@ -72,6 +77,10 @@ func _ready() -> void:
 #██║     ╚██████╔╝██║ ╚████║╚██████╗   ██║   ██║╚██████╔╝██║ ╚████║███████║
 #╚═╝      ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 
+#returns the database endpoint this build uses, without a trailing slash, or an empty string
+func get_database_endpoint() -> String:
+	return _database_endpoint
+
 #checks whether a database endpoint is configured for this build
 func is_enabled() -> bool:
 	return not _database_endpoint.is_empty()
@@ -91,16 +100,30 @@ func get_username() -> String:
 func get_player_id() -> String:
 	return _player_id
 
-#keeps the finished run score for the leaderboard screen to submit
-func set_run_points(run_points: int) -> void:
+#keeps the finished run score to show; a challenge score also waits to be sent, unless a higher one already waits;
+#the daily leaderboard gets the best of the latest day played, so an older day's score never takes its place
+func set_run_points(run_points: int, is_challenge: bool) -> void:
 	_run_points = run_points
+	if not is_challenge:
+		return
 
-#returns the finished run score still waiting to be stored on the leaderboard, or NO_RUN_POINTS_PENDING
+	var today_day: int = get_today_day()
+	if _unsent_points == NO_RUN_POINTS_PENDING or _unsent_day != today_day or run_points > _unsent_daily_points:
+		_unsent_daily_points = run_points
+	_unsent_day = today_day
+	if _unsent_points == NO_RUN_POINTS_PENDING or run_points > _unsent_points:
+		_unsent_points = run_points
+
+#returns the highest challenge score still waiting to be stored on the leaderboard, or NO_RUN_POINTS_PENDING
+func get_unsent_points() -> int:
+	return _unsent_points
+
+#returns the finished run score to show, or NO_RUN_POINTS_PENDING
 func get_run_points() -> int:
 	return _run_points
 
-#forgets the run score once the leaderboard has stored it or kept a higher one
-func clear_stored_points() -> void:
+#forgets the finished run score once it was shown or the next round starts; a challenge score waiting to be sent stays
+func clear_run_points() -> void:
 	_run_points = NO_RUN_POINTS_PENDING
 
 #keeps a run score the database turned down for a higher best, for the leaderboard to tell the player about
@@ -127,16 +150,16 @@ func claim_username(typed_username: String) -> bool:
 	_send_request(server_username_endpoint, HTTPClient.METHOD_GET, "", _on_server_username_request_completed.bind(typed_username.strip_edges()))
 	return true
 
-#stores the score under this player's id, then on today's leaderboard; the database rules keep only a higher score;
-#Signals.score_submitted reports the result once both answered
-func submit_score(player_score: int) -> void:
+#stores the highest waiting score under this player's id, then the latest day's best on today's leaderboard;
+#the database rules keep only a higher score; Signals.score_submitted reports the result once both answered
+func submit_unsent_points() -> void:
 	if not is_enabled() or _username.is_empty():
 		Signals.score_submitted.emit(Globals.ScoreSubmit.Failed)
 		return
 
 	var score_endpoint: String = "%s/scores/%s.json" % [_database_endpoint, _player_id]
-	var score_body: String = JSON.stringify({"score": player_score})
-	_send_request(score_endpoint, HTTPClient.METHOD_PATCH, score_body, _on_score_request_completed.bind(player_score))
+	var score_body: String = JSON.stringify({"score": _unsent_points})
+	_send_request(score_endpoint, HTTPClient.METHOD_PATCH, score_body, _on_score_request_completed.bind(_unsent_points, _unsent_daily_points))
 
 #returns today in whole days since 1970-01-01 shifted by Configs.Leaderboard.day_utc_offset, from the device clock
 func get_today_day() -> int:
@@ -234,10 +257,10 @@ func _send_claim(claimed_username: String, server_username: String) -> void:
 	_send_request(claim_endpoint, HTTPClient.METHOD_PATCH, JSON.stringify(claim_changes), _on_claim_request_completed.bind(claimed_username))
 
 #stores the run score on the leaderboard of the given day; the database rules keep only a higher score of today
-func _send_daily_score(run_points: int, run_day: int, submit_result: Globals.ScoreSubmit) -> void:
+func _send_daily_score(daily_points: int, run_day: int, submit_result: Globals.ScoreSubmit, sent_points: int) -> void:
 	var daily_score_endpoint: String = "%s/leaderboards/%d/%s.json" % [_database_endpoint, run_day, _player_id]
-	var daily_score_body: String = JSON.stringify({"username": _username, "score": run_points})
-	_send_request(daily_score_endpoint, HTTPClient.METHOD_PATCH, daily_score_body, _on_daily_request_completed.bind(submit_result))
+	var daily_score_body: String = JSON.stringify({"username": _username, "score": daily_points})
+	_send_request(daily_score_endpoint, HTTPClient.METHOD_PATCH, daily_score_body, _on_daily_request_completed.bind(submit_result, sent_points))
 
 #asks each leaderboard for the players scoring above the own standing, at most rank_count_cap per leaderboard
 func _count_players_above(standing_fetch: Dictionary, own_standing: Dictionary) -> void:
@@ -422,7 +445,7 @@ func _on_claim_request_completed(fetch_result: int, response_code: int, _server_
 
 #signal HTTPRequest.request_completed => 200 means stored; 401 means the stored score is higher;
 #unless it failed, the run is then sent to the leaderboard of the day the server reported
-func _on_score_request_completed(fetch_result: int, response_code: int, server_headers: PackedStringArray, _server_body: PackedByteArray, server_request: HTTPRequest, run_points: int) -> void:
+func _on_score_request_completed(fetch_result: int, response_code: int, server_headers: PackedStringArray, _server_body: PackedByteArray, server_request: HTTPRequest, sent_points: int, daily_points: int) -> void:
 	server_request.queue_free()
 
 	var submit_result: Globals.ScoreSubmit = Globals.ScoreSubmit.Failed
@@ -434,12 +457,13 @@ func _on_score_request_completed(fetch_result: int, response_code: int, server_h
 		push_warning("LeaderboardManager._on_score_request_completed: submit failed (result %d, HTTP %d)" % [fetch_result, response_code])
 		Signals.score_submitted.emit(submit_result)
 		return
-	_send_daily_score(run_points, _day_from_headers(server_headers), submit_result)
+	_send_daily_score(daily_points, _day_from_headers(server_headers), submit_result, sent_points)
 
 #signal HTTPRequest.request_completed => 200 means stored; 401 means a higher score of today is stored or the day is not today;
 #emits the all-time result, or Failed when the daily answer never came so the run stays pending for a resubmit;
-#the cached answers are dropped first, so the boards fetched next hold the run
-func _on_daily_request_completed(fetch_result: int, response_code: int, _server_headers: PackedStringArray, _server_body: PackedByteArray, server_request: HTTPRequest, submit_result: Globals.ScoreSubmit) -> void:
+#the cached answers are dropped first, so the boards fetched next hold the run;
+#an answered score no longer waits, also when the screen that sent it is already left
+func _on_daily_request_completed(fetch_result: int, response_code: int, _server_headers: PackedStringArray, _server_body: PackedByteArray, server_request: HTTPRequest, submit_result: Globals.ScoreSubmit, sent_points: int) -> void:
 	server_request.queue_free()
 	_cached_answers.clear()
 
@@ -447,6 +471,8 @@ func _on_daily_request_completed(fetch_result: int, response_code: int, _server_
 	if not daily_submit_handled:
 		push_warning("LeaderboardManager._on_daily_request_completed: daily submit failed (result %d, HTTP %d)" % [fetch_result, response_code])
 		submit_result = Globals.ScoreSubmit.Failed
+	elif _unsent_points <= sent_points:
+		_unsent_points = NO_RUN_POINTS_PENDING
 	Signals.score_submitted.emit(submit_result)
 
 #signal HTTPRequest.request_completed => keeps every listed day; no leaderboards at all answers null,

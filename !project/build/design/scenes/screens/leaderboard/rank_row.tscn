@@ -1,23 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cw3taiocj3ggm"]
 
-[ext_resource type="Script" path="res://!project/build/design/scenes/screens/leaderboard/score_row.gd" id="row"]
-[ext_resource type="Script" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="pixel"]
-[ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="sans"]
-[ext_resource type="FontFile" uid="uid://b7wgk25vccvfr" path="res://!project/art/UI/DejaVuLGCSansMono-Bold.ttf" id="mono_bold"]
 [ext_resource type="FontFile" uid="uid://w8p5mlgowyma" path="res://!project/art/UI/DejaVuLGCSansMono.ttf" id="mono"]
-
+[ext_resource type="FontFile" uid="uid://b7wgk25vccvfr" path="res://!project/art/UI/DejaVuLGCSansMono-Bold.ttf" id="mono_bold"]
+[ext_resource type="Script" uid="uid://ccfewk3ofj2cy" path="res://!project/build/design/scenes/overlays/popups/pixel_style_box.gd" id="pixel"]
+[ext_resource type="Script" uid="uid://mx0cft4g5sgx" path="res://!project/build/design/scenes/screens/leaderboard/score_row.gd" id="row"]
+[ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="sans"]
 
 [sub_resource type="StyleBox" id="StyleBox_plain"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
+content_margin_top = -1.0
 content_margin_right = 22.0
+content_margin_bottom = -1.0
 script = ExtResource("pixel")
 bg_color = Color(0.945098, 0.917647, 0.847059, 1)
 border_color = Color(0.878431, 0.843137, 0.752941, 1)
 border_width = 4
 
 [sub_resource type="StyleBox" id="StyleBox_own"]
+resource_local_to_scene = false
+resource_name = ""
 content_margin_left = 22.0
+content_margin_top = -1.0
 content_margin_right = 22.0
+content_margin_bottom = -1.0
 script = ExtResource("pixel")
 bg_color = Color(0.419608, 0.0392157, 0.368627, 1)
 border_color = Color(0.247059, 0.0196078, 0.215686, 1)
@@ -25,7 +32,7 @@ border_width = 5
 shadow_color = Color(0.803922, 0.690196, 0.776471, 1)
 shadow_offset = Vector2(5, 5)
 
-[node name="RankRow" type="PanelContainer"]
+[node name="RankRow" type="PanelContainer" unique_id=1407523726]
 custom_minimum_size = Vector2(0, 68)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_plain")
@@ -33,12 +40,12 @@ script = ExtResource("row")
 own_style = SubResource("StyleBox_own")
 own_text_color = Color(1, 0.960784, 0.909804, 1)
 
-[node name="Columns" type="HBoxContainer" parent="."]
+[node name="Columns" type="HBoxContainer" parent="." unique_id=1582925516]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="RankLabel" type="Label" parent="Columns"]
+[node name="RankLabel" type="Label" parent="Columns" unique_id=1138823528]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(135, 0)
 layout_mode = 2
@@ -48,7 +55,7 @@ theme_override_font_sizes/font_size = 25
 text = "4."
 vertical_alignment = 1
 
-[node name="NameLabel" type="Label" parent="Columns"]
+[node name="NameLabel" type="Label" parent="Columns" unique_id=1707298035]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -58,7 +65,7 @@ theme_override_font_sizes/font_size = 36
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="ScoreLabel" type="Label" parent="Columns"]
+[node name="ScoreLabel" type="Label" parent="Columns" unique_id=172509616]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2

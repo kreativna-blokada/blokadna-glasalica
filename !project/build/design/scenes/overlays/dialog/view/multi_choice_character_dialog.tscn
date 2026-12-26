@@ -4,10 +4,13 @@
 [ext_resource type="Texture2D" uid="uid://djhqpix5l4fd5" path="res://!project/art/UI/DialogBox/DialogBoxNineSlice.png" id="2_028c8"]
 [ext_resource type="Theme" uid="uid://duic02i5k0kb4" path="res://!project/art/UI/DialogBox/dialog_box.tres" id="3_fi7f4"]
 [ext_resource type="PackedScene" uid="uid://royxhud7ipib" path="res://!project/build/design/scenes/overlays/dialog/view/dialog_timer_vfx.tscn" id="4_oepv8"]
-[ext_resource type="Shader" path="res://!project/art/shaders/spotlights.gdshader" id="5_spotl"]
+[ext_resource type="Shader" uid="uid://bea1e0uj7pcrn" path="res://!project/art/shaders/spotlights.gdshader" id="5_spotl"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_spotlights"]
 shader = ExtResource("5_spotl")
+shader_parameter/spotlights = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/spotlight_count = 0
+shader_parameter/edge_softness = 40.0
 
 [node name="MultiChoiceCharacterDialog" type="Control" unique_id=1292698811]
 layout_mode = 3

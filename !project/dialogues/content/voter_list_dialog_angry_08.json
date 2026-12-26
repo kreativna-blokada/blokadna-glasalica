@@ -1,0 +1,95 @@
+{
+  "root": {
+    "text": "Nema vas u izvodu. Dopisaću vas ručno na kraj spiska da možete da glasate.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Nemojte me dopisivati, to je kršenje zakona. Proverite spisak promena.",
+        "explanation": "Ispravno, član biračkog odbora nikada ne sme ručno dopisivati birače u izvod; mora se proveriti spisak naknadnih promena.",
+        "next": "check_changes",
+        "score": 131000
+      },
+      {
+        "text": "Odlično, dopišite me odmah da ne gubim vreme.",
+        "explanation": "Pogrešno, dopisivanje birača u izvod iz biračkog spiska je grubo kršenje zakona i osnov za poništavanje glasanja na tom biračkom mestu.",
+        "next": "illegal_add",
+        "score": -66000
+      }
+    ]
+  },
+  "check_changes": {
+    "text": "Pronašao sam vas u spisku naknadnih promena. Možete se potpisati ovde.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "U redu, potpisaću se u spisak naknadnih promena.",
+        "explanation": "Ispravno, birač se potpisuje u zvanični spisak naknadnih promena gde je njegovo ime uredno evidentirano.",
+        "next": "vote_regular",
+        "score": 131000
+      },
+      {
+        "text": "Neću tu, hoću da budem na glavnom spisku.",
+        "explanation": "Pogrešno, ako je birač upisan u spisak naknadnih promena, njegovo mesto za potpis je isključivo u tom spisku.",
+        "next": "refuse_sign",
+        "score": -39000
+      }
+    ]
+  },
+  "illegal_add": {
+    "text": "Dopisao sam vas. Potpišite se ovde na praznoj liniji i uzmite listić.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Ne smem se tu potpisati, proverite prvo zvanične naknadne promene.",
+        "explanation": "Ispravno, birač odbija da učestvuje u neregularnosti i upućuje člana odbora na zakonitu proceduru provere.",
+        "next": "check_changes",
+        "score": 131000
+      },
+      {
+        "text": "Evo potpisa, baš me briga za pravila, važno je da glasam.",
+        "explanation": "Pogrešno, glasanje bez zakonskog upisa u birački spisak predstavlja tešku neregularnost izbornog procesa.",
+        "next": "end_violation",
+        "score": -66000
+      }
+    ]
+  },
+  "vote_regular": {
+    "text": "U redu je, potpisali ste se u spisak promena. Možete na nanošenje spreja.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Hvala, produžavam dalje na nanošenje spreja.",
+        "explanation": "Ispravno, procedura identifikacije i evidentiranja je sprovedena potpuno po zakonu.",
+        "score": 131000
+      }
+    ]
+  },
+  "refuse_sign": {
+    "text": "Glavni izvod je zaključen. Glasati možete samo potpisom u spisku promena.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Razumem, onda ću se potpisati u spisak promena.",
+        "explanation": "Ispravno, birač prihvata zakonsko pravilo i omogućava regularan nastavak postupka glasanja.",
+        "next": "vote_regular",
+        "score": 105000
+      },
+      {
+        "text": "Neću da potpišem ništa i odlazim sa biračkog mesta.",
+        "explanation": "Pogrešno, birač bez potpisa u izvodu ne može preuzeti listić niti ostvariti svoje biračko pravo.",
+        "score": -39000
+      }
+    ]
+  },
+  "end_violation": {
+    "text": "U redu, preuzmite listić iako niste bili u zvaničnom izvodu.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Ipak neću uzeti listić, prijaviću nepravilnost komisiji.",
+        "explanation": "Ispravno, uočena je teška nepravilnost i birač odustaje od nelegalnog glasanja.",
+        "score": 131000
+      }
+    ]
+  }
+}

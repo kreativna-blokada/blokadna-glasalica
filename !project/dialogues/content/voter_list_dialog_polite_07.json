@@ -1,0 +1,40 @@
+{
+  "root": {
+    "text": "Nema vas u osnovnom izvodu, ali donesite poziv za glasanje da vas upišemo.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Poziv nije osnov za upis, proverite spisak naknadnih promena.",
+        "explanation": "Ispravno. Poziv za glasanje ne služi kao dokaz niti osnov za glasanje ako birač nije u zvaničnom izvodu, ali član odbora mora prvo proveriti spisak naknadnih promena.",
+        "next": "provera_naknadnih",
+        "score": 131000
+      },
+      {
+        "text": "Važi, evo poziva, uvažite ga umesto izvoda iz spiska.",
+        "explanation": "Pogrešno. Poziv za glasanje je samo obaveštenje i ne može zameniti upis u izvod iz biračkog spiska niti biti osnov za dopisivanje birača.",
+        "score": -66000
+      },
+      {
+        "text": "Ako imam poziv, dužni ste da mi odmah date da glasam.",
+        "explanation": "Pogrešno. Birač ne može glasati samo na osnovu poziva ukoliko se ne nalazi u zvaničnoj izbornoj evidenciji za to biračko mesto.",
+        "score": -66000
+      }
+    ]
+  },
+  "provera_naknadnih": {
+    "text": "Evo, pronašao sam vas u spisku naknadnih promena. Izvolite, potpišite se.",
+    "speaker": "LEFT",
+    "choices": [
+      {
+        "text": "Hvala. Potpisaću se ovde u spisku naknadnih promena.",
+        "explanation": "Ispravno. Nakon što je utvrđeno da je birač upisan u spisak naknadnih promena, birač se regularno potpisuje i nastavlja proces glasanja.",
+        "score": 131000
+      },
+      {
+        "text": "Neka, ne moram da se potpisujem kad sam već na tom spisku.",
+        "explanation": "Pogrešno. Potpis u odgovarajućem izvodu iz biračkog spiska je zakonska obaveza svakog birača pre preuzimanja glasačkog listića.",
+        "score": -39000
+      }
+    ]
+  }
+}

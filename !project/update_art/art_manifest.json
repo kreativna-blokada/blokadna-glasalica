@@ -1,0 +1,14 @@
+{
+	"art_version": 1798242780,
+	"godot_version": "4.8.0",
+	"pack_name": "art_pack_1798242780.zip",
+	"pack_bytes": 284995,
+	"pack_sha256": "9dbac040123938ed9914738e6458ab4a3efe188e1cc4c19d0be4a9f2ecbe30f0",
+	"textures": [
+		{
+			"path": "res://!project/art/male-red.png",
+			"width": 4056,
+			"height": 880
+		}
+	]
+}

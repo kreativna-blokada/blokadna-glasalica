@@ -54,14 +54,18 @@ func load_voter(_index: int) -> Voter:
 	_voter_id += 1
 	return voter
 
-#dynimacally loaded instance's texture, loaded once and cached
+#dynimacally loaded instance's texture in the chosen theme, loaded once and cached
 func _get_texture(_index: int) -> Texture2D:
 	if _loaded_textures.has(_index): return _loaded_textures[_index]
 
 	var texture_path: String = Globals.VoterFactory[_index]["Texture2D"]
 	if not ResourceLoader.exists(texture_path, "Texture2D"):
 		texture_path = Globals.VoterFactory[Globals.Voter.MaleCap]["Texture2D"]
-	var texture: Texture2D = load(texture_path)
+	var themed_path: String = ThemesManager.get_themed_path(texture_path)
+	var texture: Texture2D = load(themed_path)
+	#a themed copy that fails to load is shown as the original
+	if texture == null and themed_path != texture_path:
+		texture = load(texture_path)
 	#a failed load is not cached, the next spawn tries again
 	if texture != null:
 		_loaded_textures[_index] = texture

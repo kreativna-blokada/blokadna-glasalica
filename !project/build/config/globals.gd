@@ -19,7 +19,8 @@ enum Scene {
 	Info,
 	Playround,
 	Leaderboard,
-	NameEntry
+	NameEntry,
+	ForceUpdate
 }
 
 var Scenes: Dictionary[Variant, Variant] = {
@@ -49,6 +50,9 @@ var Scenes: Dictionary[Variant, Variant] = {
 	},
 	Scene.NameEntry: {
 		"path": "res://!project/build/design/scenes/screens/leaderboard/name_entry.tscn"
+	},
+	Scene.ForceUpdate: {
+		"path": "res://!project/build/design/updates/app/force_update.tscn"
 	}
 }
 
@@ -63,7 +67,7 @@ enum MainMenu {
 	Leaderboard,
 	Difficulty,
 	Starting,
-	Controls,
+	Themes,
 	Team
 }
 
@@ -143,6 +147,17 @@ enum ScoreBoard {
 	Daily,
 	Weekly,
 	Total
+}
+
+#outcome of an art update asked for on the start screen; Offered means newer art was found and waits for the player to agree to the download
+#Offline and Cancelled end only a theme download
+enum ArtUpdate {
+	Offered,
+	Updated,
+	Current,
+	Failed,
+	Offline,
+	Cancelled
 }
 
 #why the database did not give the player the username

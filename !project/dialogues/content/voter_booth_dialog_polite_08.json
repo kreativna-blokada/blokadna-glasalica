@@ -1,0 +1,40 @@
+{
+  "root": {
+    "text": "Napisao sam poruku na listiću uz zaokruženi broj, da li mi glas propada?",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Ne propada, listić važi jer je jasno za koga ste glasali.",
+        "explanation": "Ispravno. Prema pravilima RIK-a, dopisani komentari, parole ili crteži ne čine listić nevažećim ako je nedvosmisleno označena jedna opcija.",
+        "next": "dopisivanje_imena",
+        "score": 131000
+      },
+      {
+        "text": "Propada, svaki dopisani tekst automatski poništava listić.",
+        "explanation": "Pogrešno. Dopisivanje poruka ili crteža ne poništava listić ukoliko se sa sigurnošću može utvrditi stvarna izborna volja birača.",
+        "score": -26000
+      },
+      {
+        "text": "Bacićemo taj listić u smeće, pa uzmite novi i ponovite.",
+        "explanation": "Pogrešno. Birački odbor ne sme uništavati glasačke listiće niti izdavati zamenske primerke biraču koji je već glasao.",
+        "score": -66000
+      }
+    ]
+  },
+  "dopisivanje_imena": {
+    "text": "A šta ako sam uz to dopisao i ime drugog kandidata?",
+    "speaker": "RIGHT",
+    "choices": [
+      {
+        "text": "Ako je samo jedan zaokružen, listić ostaje važeći.",
+        "explanation": "Ispravno. Dopisani sadržaj ne poništava glas ako je birač jasno i nedvosmisleno zaokružio samo jednu izbornu opciju.",
+        "score": 131000
+      },
+      {
+        "text": "To je nevažeći listić čim postoje imena koja nisu na listi.",
+        "explanation": "Pogrešno. Dopisivanje imena ili tekstova ne čini listić nevažećim sve dok je jasno označena postojeća lista ili kandidat.",
+        "score": -26000
+      }
+    ]
+  }
+}
