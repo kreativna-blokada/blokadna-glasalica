@@ -1,9 +1,9 @@
 {
-	"art_version": 1798242777,
+	"art_version": 1798243254,
 	"godot_version": "4.8.0",
-	"pack_name": "theme_art_pack_1798242777.zip",
+	"pack_name": "theme_art_pack_1798243254.zip",
 	"pack_bytes": 26423811,
-	"pack_sha256": "88df9dea1613d0abf9f7f2f1bfef5295e01f4a43b7c4b0da166f9f8ad26c85b0",
+	"pack_sha256": "53b74af8639fb3220d5e27c3b4349eea02f146951be86ab9d9b58f60a203f6b3",
 	"textures": [
 		{
 			"path": "res://!project/art/themes/theme-8/background.png",
