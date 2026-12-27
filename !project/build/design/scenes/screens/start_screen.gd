@@ -40,12 +40,12 @@ const _THEME_BUTTON_COLORS: Array[Color] = [
 	Color("#ECD9D9"),
 	Color("#E7D9EC"), Color("#E7D9EC"), Color("#E7D9EC"),
 ]
-#px the IT and B team letters sink, and their shadow shrinks, while held
+#px the I, T and B team letters sink, and their shadow shrinks, while held
 const _TEAM_LETTER_PRESS_DEPTH: int = 2
-#seconds of silence between the B team letter sound and the alert sound once IT and B are pressed in that order
+#seconds of silence between the B team letter sound and the alert sound once I, T and B are pressed in that order
 const _TEAM_SEQUENCE_ALERT_GAP: float = 0.3
-#team member name each of the IT and B team letters glitches
-const _TEAM_LETTER_NAMES: Dictionary[StringName, String] = {&"LetterIT": "Марко М.", &"LetterB": "Жељко В."}
+#team member name each of the I, T and B team letters glitches
+const _TEAM_LETTER_NAMES: Dictionary[StringName, String] = {&"LetterI": "Марија М.", &"LetterT": "Марко М.", &"LetterB": "Жељко В."}
 #matrix rain characters the glitched name letters turn into
 const _MATRIX_GLYPHS: String = "0123456789Z:.\"=*+-<>¦|"
 #seconds between two scrambles of the glitched name
@@ -105,11 +105,11 @@ var _menu_choice: Globals.MainMenu = Globals.MainMenu.Starting
 #ClickCounterLabel text and font size from the scene, shown before the first click
 var _rest_click_caption: String
 var _rest_click_fontsize: int
-#shadow offset of the IT and B team letters from the scene, px
+#shadow offset of the I, T and B team letters from the scene, px
 var _rest_letter_shadow: int
 #team list text from the scene, the glitched name is restored from it
 var _rest_team_text: String
-#team letters pressed so far in the IT, B order
+#team letters pressed so far in the I, T, B order
 var _team_sequence_count: int = 0
 #scrambles a team member name for a moment, then restores it
 var _name_glitch_animation: Tween
@@ -144,6 +144,7 @@ var _updating_dots_animation: Tween
 @onready var jumper: CenterContainer = %JumperContainer
 @onready var slogan_label: Label = %SloganLabel
 @onready var jump_sound: AudioStreamPlayer = %JumpSound
+@onready var sword_sounds: Array[AudioStreamPlayer] = [%SwordHitSound, %SwordSwingSound]
 @onready var vote_animation: AnimationPlayer = %VoteAnimation
 @onready var ballot_box_selection: Control = $BallotBoxSelection
 @onready var ballot: Control = $BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot
@@ -174,7 +175,7 @@ var _updating_dots_animation: Tween
 @onready var music_controller: TextureButton = %MusicController
 @onready var zoom_controller: TextureButton = %ZoomController
 @onready var screen_controls: TextureButton = $ScreenControls
-@onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterIT, $TeamLabel/ITglouriousBasterds/LetterB]
+@onready var team_letters: Array[Label] = [$TeamLabel/ITglouriousBasterds/LetterI, $TeamLabel/ITglouriousBasterds/LetterT, $TeamLabel/ITglouriousBasterds/LetterB]
 @onready var team_alert_sound: AudioStreamPlayer = $TeamLabel/ITglouriousBasterds/AlertSound
 @onready var thrones: Thrones = %Thrones
 
@@ -397,7 +398,7 @@ func _on_id_label_input(event: InputEvent) -> void:
 	_switch_player_id()
 	accept_event()
 
-#signal LetterIT/LetterB.gui_input => plays the letter sound, glitches its team member name, counts it towards the IT, B order and sinks the letter, shrinking its shadow, while the finger holds it, lifts it back on release; touch only, mouse clicks arrive as emulated touch
+#signal LetterI/LetterT/LetterB.gui_input => plays the letter sound, glitches its team member name, counts it towards the I, T, B order and sinks the letter, shrinking its shadow, while the finger holds it, lifts it back on release; touch only, mouse clicks arrive as emulated touch
 func _on_team_letter_input(event: InputEvent, team_letter: Label) -> void:
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
 	if not touch_event: return
@@ -415,7 +416,7 @@ func _on_team_letter_input(event: InputEvent, team_letter: Label) -> void:
 		(team_letter.get_parent() as Container).queue_sort()
 	accept_event()
 
-#counts the team letter towards the IT, B order, crumbles the team letters into the throne after the B sound and a short gap once the order is complete
+#counts the team letter towards the I, T, B order, crumbles the team letters into the throne after the B sound and a short gap once the order is complete
 func _advance_team_sequence(team_letter: Label) -> void:
 	if team_letter == team_letters[_team_sequence_count]:
 		_team_sequence_count += 1
@@ -446,7 +447,7 @@ func _glitch_team_name(team_name: String) -> void:
 		_name_glitch_animation.tween_interval(_NAME_GLITCH_STEP)
 	_name_glitch_animation.tween_callback(team_label.set_text.bind(_rest_team_text))
 
-#swaps 1 or 2 random letters of the team member name for matrix rain characters in the team list, coloured like the IT and B team letters
+#swaps 1 or 2 random letters of the team member name for matrix rain characters in the team list, coloured like the I, T and B team letters
 func _scramble_team_name(team_name: String) -> void:
 	var glitched_name: String = team_name
 	for swapped_letter: int in randi_range(1, 2):
@@ -554,7 +555,7 @@ func _on_menu_option_button_input(event: InputEvent) -> void:
 		else:
 			_stop_hold_fill()
 
-#signal Signals.throne_dismissed => brings back the team, slogan and start notice letters the throne replaced, so the IT, B order can crumble them again
+#signal Signals.throne_dismissed => brings back the team, slogan and start notice letters the throne replaced, so the I, T, B order can crumble them again
 func _on_throne_dismissed() -> void:
 	team_label.show()
 	slogan_label.show()
@@ -891,18 +892,25 @@ func _show_side_words(is_shown: bool) -> void:
 	left_side_mask.visible = is_shown
 	right_side_mask.visible = is_shown
 
-#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game once it is loaded
+#shows 1, 2 and 3 over everything, each for its own digit_durations entry, 1 and 2 breaking apart with a sword sound each in random order, then starts the game once it is loaded
 func _play_countdown() -> void:
 	var digits_material: ShaderMaterial = digits_overlay.material as ShaderMaterial
 	var digit_durations: Array = Configs.Shake["digit_durations"]
 	var digit_opacities: Array = Configs.Shake["digit_opacities"]
+	var hold_fraction: float = digits_material.get_shader_parameter(&"hold_fraction")
 	digits_overlay.show()
+	sword_sounds.shuffle()
 
 	_countdown_animation = create_tween()
 	for digit: int in range(1, 4):
+		var digit_duration: float = digit_durations[digit - 1] * _sequence_slowdown
 		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
 		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
-		_countdown_animation.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
+		_countdown_animation.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_duration).from(0.0)
+		#3 spreads whole, only 1 and 2 break apart
+		if digit <= sword_sounds.size():
+			_countdown_animation.parallel().tween_callback(sword_sounds[digit - 1].play).set_delay(digit_duration * hold_fraction)
+
 	_countdown_animation.tween_callback(_start_loaded_game)
 
 #counts one tap toward skipping the matrix rain; taps don't count while the game and its art still load behind it
@@ -917,6 +925,8 @@ func _count_skip_tap() -> void:
 func _skip_matrix_rain() -> void:
 	_shake_done = false
 	if _countdown_animation: _countdown_animation.kill()
+	for sword_sound: AudioStreamPlayer in sword_sounds:
+		sword_sound.stop()
 	_start_loaded_game()
 
 #keeps the matrix rain on screen until the game is loaded behind it, then starts the game
