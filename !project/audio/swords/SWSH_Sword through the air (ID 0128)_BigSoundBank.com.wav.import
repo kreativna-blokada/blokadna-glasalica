@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://s8jkfy7k2atu"
+path="res://.godot/imported/SWSH_Sword through the air (ID 0128)_BigSoundBank.com.wav-5b375d3a98914eebfb470be7ed2a5d19.sample"
+
+[deps]
+
+source_file="res://!project/audio/swords/SWSH_Sword through the air (ID 0128)_BigSoundBank.com.wav"
+dest_files=["res://.godot/imported/SWSH_Sword through the air (ID 0128)_BigSoundBank.com.wav-5b375d3a98914eebfb470be7ed2a5d19.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

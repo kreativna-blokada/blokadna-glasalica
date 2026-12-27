@@ -144,6 +144,7 @@ var _updating_dots_animation: Tween
 @onready var jumper: CenterContainer = %JumperContainer
 @onready var slogan_label: Label = %SloganLabel
 @onready var jump_sound: AudioStreamPlayer = %JumpSound
+@onready var sword_sounds: Array[AudioStreamPlayer] = [%SwordHitSound, %SwordSwingSound]
 @onready var vote_animation: AnimationPlayer = %VoteAnimation
 @onready var ballot_box_selection: Control = $BallotBoxSelection
 @onready var ballot: Control = $BallotBoxSelection/MaskedBallot/BallotOrigin/Ballot
@@ -891,18 +892,25 @@ func _show_side_words(is_shown: bool) -> void:
 	left_side_mask.visible = is_shown
 	right_side_mask.visible = is_shown
 
-#shows 1, 2 and 3 over everything, each for its own digit_durations entry, then starts the game once it is loaded
+#shows 1, 2 and 3 over everything, each for its own digit_durations entry, 1 and 2 breaking apart with a sword sound each in random order, then starts the game once it is loaded
 func _play_countdown() -> void:
 	var digits_material: ShaderMaterial = digits_overlay.material as ShaderMaterial
 	var digit_durations: Array = Configs.Shake["digit_durations"]
 	var digit_opacities: Array = Configs.Shake["digit_opacities"]
+	var hold_fraction: float = digits_material.get_shader_parameter(&"hold_fraction")
 	digits_overlay.show()
+	sword_sounds.shuffle()
 
 	_countdown_animation = create_tween()
 	for digit: int in range(1, 4):
+		var digit_duration: float = digit_durations[digit - 1] * _sequence_slowdown
 		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"digit", digit))
 		_countdown_animation.tween_callback(digits_material.set_shader_parameter.bind(&"opacity", digit_opacities[digit - 1]))
-		_countdown_animation.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_durations[digit - 1] * _sequence_slowdown).from(0.0)
+		_countdown_animation.tween_property(digits_material, "shader_parameter/progress", 1.0, digit_duration).from(0.0)
+		#3 spreads whole, only 1 and 2 break apart
+		if digit <= sword_sounds.size():
+			_countdown_animation.parallel().tween_callback(sword_sounds[digit - 1].play).set_delay(digit_duration * hold_fraction)
+
 	_countdown_animation.tween_callback(_start_loaded_game)
 
 #counts one tap toward skipping the matrix rain; taps don't count while the game and its art still load behind it
@@ -917,6 +925,8 @@ func _count_skip_tap() -> void:
 func _skip_matrix_rain() -> void:
 	_shake_done = false
 	if _countdown_animation: _countdown_animation.kill()
+	for sword_sound: AudioStreamPlayer in sword_sounds:
+		sword_sound.stop()
 	_start_loaded_game()
 
 #keeps the matrix rain on screen until the game is loaded behind it, then starts the game

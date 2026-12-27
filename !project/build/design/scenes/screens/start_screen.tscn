@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://cnp6n88pxtc0u" path="res://!project/build/design/scenes/screens/start_screen.gd" id="1_start_screen"]
 [ext_resource type="FontFile" uid="uid://bdaf012h5ofyp" path="res://!project/assets/fonts/LiberationSans-Bold.ttf" id="2_font"]
 [ext_resource type="AudioStream" uid="uid://dj353siuj13e2" path="res://!project/audio/zoki skace.mp3" id="3_jump_sound"]
+[ext_resource type="AudioStream" uid="uid://b4dtlpyd2a2ag" path="res://!project/audio/swords/mixkit-metal-hit-woosh-1485.wav" id="3_sword_hit_sound"]
+[ext_resource type="AudioStream" uid="uid://s8jkfy7k2atu" path="res://!project/audio/swords/SWSH_Sword through the air (ID 0128)_BigSoundBank.com.wav" id="3_sword_swing_sound"]
 [ext_resource type="Shader" uid="uid://c81c1mbuewqk4" path="res://!project/art/shaders/matrix_rain.gdshader" id="7_matrix_rain"]
 [ext_resource type="Shader" uid="uid://cjc7pgh0ptfwi" path="res://!project/art/shaders/digit_countdown.gdshader" id="8_digit_countdown"]
 [ext_resource type="Theme" uid="uid://duic02i5k0kb4" path="res://!project/art/UI/DialogBox/dialog_box.tres" id="9_dialog_theme"]
@@ -1322,6 +1324,14 @@ mouse_filter = 2
 [node name="JumpSound" type="AudioStreamPlayer" parent="." unique_id=1292889533]
 unique_name_in_owner = true
 stream = ExtResource("3_jump_sound")
+
+[node name="SwordHitSound" type="AudioStreamPlayer" parent="." unique_id=1292889534]
+unique_name_in_owner = true
+stream = ExtResource("3_sword_hit_sound")
+
+[node name="SwordSwingSound" type="AudioStreamPlayer" parent="." unique_id=1292889535]
+unique_name_in_owner = true
+stream = ExtResource("3_sword_swing_sound")
 
 [node name="VoteAnimation" type="AnimationPlayer" parent="." unique_id=268497863]
 unique_name_in_owner = true
