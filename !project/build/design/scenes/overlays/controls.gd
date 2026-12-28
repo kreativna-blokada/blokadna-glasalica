@@ -7,8 +7,12 @@ signal buttons_moved()
 #CSS px per inch on phone browsers, which report their dpi as 96 for each device pixel per CSS px
 const PHONE_BROWSER_CSS_DPI: float = 160.0
 
+#next button images while no voter is available, idle and held
+@export var next_disabled_texture: Texture2D
+@export var next_disabled_pressed_texture: Texture2D
+
 var _next_enabled_texture: Texture2D
-var _next_disabled_texture: Texture2D
+var _next_enabled_pressed_texture: Texture2D
 
 @onready var _next_button: TouchScreenButton = $Node/Next
 @onready var _select_button: TouchScreenButton = $Selection/Select
@@ -34,7 +38,7 @@ var _dialog_width: float = 0.0
 
 func _ready() -> void:
 	_next_enabled_texture = _next_button.texture_normal
-	_next_disabled_texture = _next_button.texture_pressed
+	_next_enabled_pressed_texture = _next_button.texture_pressed
 	set_next_enabled(false)
 
 	for classic_button in _classic_buttons:
@@ -65,8 +69,8 @@ func init(stage: Stage, controller_type: Globals.ControllerType, dialog_width: f
 	get_viewport().size_changed.connect(_layout_buttons, CONNECT_DEFERRED)
 
 func set_next_enabled(is_enabled: bool) -> void:
-	_next_button.texture_normal = _next_enabled_texture if is_enabled else _next_disabled_texture
-	_next_button.texture_pressed = _next_disabled_texture
+	_next_button.texture_normal = _next_enabled_texture if is_enabled else next_disabled_texture
+	_next_button.texture_pressed = _next_enabled_pressed_texture if is_enabled else next_disabled_pressed_texture
 
 #Select and Initiate work outside a dialog, Confirm and Highlight inside it; the other pair is dimmed and fires nothing
 func set_dialog_open(is_dialog_open: bool) -> void:
