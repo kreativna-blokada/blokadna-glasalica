@@ -375,22 +375,27 @@ func _select_front_queue_voter() -> void:
 	_selected_voter = front_voter
 	_set_voter_outline(_selected_voter, true)
 
-#gets all voters available for selection
+#gets voters available for selection, those inside the room and the first one in the row
 func _get_selectable_voters() -> Array:
 	var selectable_voters: Array = voters_factory.get_children().filter(
 		#on the learning difficulty queued voters stay unselectable until the room opens
-		func(voter): return voter is Voter and (voter.is_awaiting_dialogue() or (voter.is_queueing and (not _is_learning or _is_room_open())))
+		func(voter): return voter is Voter and (voter.is_awaiting_dialogue() or (_is_first_in_row(voter) and (not _is_learning or _is_room_open())))
 	)
 
 	selectable_voters.sort_custom(func(primary, secondary):
 		if primary.is_queueing != secondary.is_queueing:
 			#prioritize waiting over queueing
 			return secondary.is_queueing
-		if primary.is_queueing:
-			return queue_spots.find(primary.starting_spot) < queue_spots.find(secondary.starting_spot)
 		return primary.voting_course_pointer > secondary.voting_course_pointer
 	)
 	return selectable_voters
+
+#checks if nobody is ahead of the waiting voter in the row, counting those still stepping forward
+func _is_first_in_row(voter: Voter) -> bool:
+	if not voter.is_queueing or not queued_voters.has(voter): return false
+
+	var spot_index: int = queue_spots.find(voter.starting_spot)
+	return not queued_voters.any(func(queued_voter): return is_instance_valid(queued_voter) and queue_spots.find(queued_voter.starting_spot) < spot_index)
 
 #toggles the visual outline for a previously selected voter
 func _set_voter_outline(voter: Voter, is_selected: bool) -> void:
@@ -411,6 +416,9 @@ func _on_voter_queued(voter: Voter) -> void:
 	queue_count_updated.emit(queued_voters.size())
 	next_voter_availability_updated.emit(is_next_voter_available())
 	if _is_learning and _is_room_open():
+		_select_front_queue_voter()
+	#a voter who joins ahead of the selected one takes over the selection
+	elif _is_first_in_row(voter) and is_instance_valid(_selected_voter) and _selected_voter.is_queueing:
 		_select_front_queue_voter()
 
 #unlocks the next voter when the current voter reaches the room exit
