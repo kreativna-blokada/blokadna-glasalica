@@ -1198,11 +1198,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.496, 0, 0, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 44
 text = "ПОГЛЕДАЈТЕ ИНТЕРНЕТ ВЕРЗИЈА ЈЕР ЈЕ НАЈАЖУРНИЈА,
 ПОШТО ПЛАТФОРМЕ ЗА ДИСТРИБУЦИЈУ НАМЕЋУ ОГРАНИЧЕЊА:"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="StartNoticeUrl" type="LinkButton" parent="StartNoticeBox" unique_id=1530624420]
 unique_name_in_owner = true

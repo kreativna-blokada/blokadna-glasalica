@@ -54,12 +54,16 @@ const _NAME_GLITCH_STEP: float = 0.05
 const _NAME_GLITCH_STEPS: int = 7
 #share of its size an arrow shrinks to while held
 const _ARROW_PRESS_SCALE: float = 0.8
-#share of its size an untouched arrow keeps on the first or last theme
-const _ARROW_EDGE_SCALE: float = 0.85
 #seconds an arrow takes to go inwards when pressed
 const _ARROW_PRESS_DURATION: float = 0.05
 #seconds an arrow takes to go back outwards when let go
 const _ARROW_RELEASE_DURATION: float = 0.15
+#tallest StartNoticeLabel that still leaves InfoLabel above it uncovered
+const _START_NOTICE_MAX_HEIGHT: float = 96.0
+#room backdrop of each theme but the default one, filled with the theme number; the default theme's room is the scene's own room_backdrop.png
+const _THEME_BACKDROP_FORMAT: String = "res://!project/art/UI/StartScreen/room_backdrop_theme_%d.png"
+#device file holding the theme whose room was shown last
+const _BACKDROP_RECORD: String = "user://room_backdrop.cfg"
 
 #exported vars
 @export_group("Main Menu")
@@ -107,6 +111,8 @@ var _rest_click_caption: String
 var _rest_click_fontsize: int
 #shadow offset of the I, T and B team letters from the scene, px
 var _rest_letter_shadow: int
+#default theme's room from the scene
+var _rest_backdrop: Texture2D
 #team list text from the scene, the glitched name is restored from it
 var _rest_team_text: String
 #team letters pressed so far in the I, T, B order
@@ -141,6 +147,7 @@ var _jump_sound_fading_animation: Tween
 var _updating_dots_animation: Tween
 
 #onready vars
+@onready var room_backdrop: TextureRect = $Background/RoomBackdrop
 @onready var jumper: CenterContainer = %JumperContainer
 @onready var slogan_label: Label = %SloganLabel
 @onready var jump_sound: AudioStreamPlayer = %JumpSound
@@ -197,6 +204,8 @@ func _ready() -> void:
 	info_label.text = _get_menu_description(_menu_choice)
 	id_label.text = Literals.ID_WORD
 	art_update_label.text = Literals.ART_UPDATING_CAPTION
+	_rest_backdrop = room_backdrop.texture
+	_show_random_backdrop()
 	_show_start_notice()
 	_show_theme_notice()
 	_load_game_start_count()
@@ -206,6 +215,7 @@ func _ready() -> void:
 	_switch_art_update_view()
 	_switch_art_update_label()
 
+	visibility_changed.connect(_on_visibility_changed)
 	menu_option_button.pressed.connect(_on_menu_option_button_pressed)
 	menu_option_button.button_down.connect(_on_menu_option_button_down)
 	menu_option_button.gui_input.connect(_on_menu_option_button_input)
@@ -219,6 +229,7 @@ func _ready() -> void:
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
 	Signals.start_notice_changed.connect(_show_start_notice)
 	Signals.start_notice_changed.connect(_show_theme_notice)
+	start_notice_box.resized.connect(_fit_start_notice)
 	art_update_button.visibility_changed.connect(_switch_art_update_view)
 	art_update_button.visibility_changed.connect(_switch_art_update_label)
 	art_update_button.pressed.connect(_switch_art_update_label)
@@ -300,6 +311,10 @@ func _gui_input(event: InputEvent) -> void:
 	elif absf(_card_pointer_position - _card_pressing_position) >= Configs.CardDrag["drag_threshold"]:
 		_take_card_control()
 	accept_event()
+
+#signal StartScreen.visibility_changed => shows another room when the kept screen comes back from the leaderboard
+func _on_visibility_changed() -> void:
+	if visible: _show_random_backdrop()
 
 #signal MenuOptionButton.button_down => on the starting row starts the waiting art update too, as if the art update button was tapped
 func _on_menu_option_button_down() -> void:
@@ -486,17 +501,17 @@ func _hide_player_id() -> void:
 	id_label.text = Literals.ID_WORD
 	id_label.visible_characters = -1
 
-#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to its rest size once the finger lifts
+#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to full size once the finger lifts
 func _on_arrow_touched(event: InputEvent, arrow: Control) -> void:
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
 	if not touch_event: return
 
 	if touch_event.pressed:
 		_scale_arrow(arrow, _ARROW_PRESS_SCALE, _ARROW_PRESS_DURATION)
-	else:
+	elif arrow.visible:
 		#starts fully inwards, so even the quickest tap is seen
 		arrow.scale = Vector2.ONE * _ARROW_PRESS_SCALE
-		_scale_arrow(arrow, _find_arrow_rest_scale(arrow), _ARROW_RELEASE_DURATION)
+		_scale_arrow(arrow, 1.0, _ARROW_RELEASE_DURATION)
 
 #moves the arrow inwards or outwards around its middle, replacing its movement still under way
 func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
@@ -507,18 +522,18 @@ func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
 	_arrow_press_animations[arrow].tween_property(arrow, "scale", Vector2.ONE * target_scale, duration) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-#size of an arrow nobody touches; on the themes row the left one stays inwards on the first theme and the right one on the last
-func _find_arrow_rest_scale(arrow: Control) -> float:
-	var edge_theme_index: int = 0 if arrow == left_arrow else Literals.THEME_CAPTIONS.size() - 1
-	var is_edge_reached: bool = _menu_choice == Globals.MainMenu.Themes and _theme_index == edge_theme_index
-	return _ARROW_EDGE_SCALE if is_edge_reached else 1.0
+#shows both arrows on the difficulty row, on the themes row only those that lead to a further theme, none on the other rows
+func _show_arrows() -> void:
+	var is_difficulty_chosen: bool = _menu_choice == Globals.MainMenu.Difficulty
+	var is_theme_chosen: bool = _menu_choice == Globals.MainMenu.Themes
+	left_arrow.visible = is_difficulty_chosen or (is_theme_chosen and _theme_index > 0)
+	right_arrow.visible = is_difficulty_chosen or (is_theme_chosen and _theme_index < Literals.THEME_CAPTIONS.size() - 1)
 
-#puts both arrows to their rest size at once, a finger still on a hidden arrow never lets it go
-func _rest_arrows() -> void:
+	#an arrow hidden under the finger is put back to full size at once, so it returns at full size
 	for arrow: Control in [left_arrow, right_arrow]:
+		if arrow.visible: continue
 		if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
-		arrow.pivot_offset = arrow.size / 2.0
-		arrow.scale = Vector2.ONE * _find_arrow_rest_scale(arrow)
+		arrow.scale = Vector2.ONE
 
 #signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty, or steps the theme back or forward, stopping at the first and last, on the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
 func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
@@ -534,9 +549,7 @@ func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _menu_choice == Globals.MainMenu.Themes:
 		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
 		_show_theme_notice()
-		#stepping away from the first or last theme lets the opposite arrow back outwards
-		var opposite_arrow: Control = left_arrow if theme_step > 0 else right_arrow
-		_scale_arrow(opposite_arrow, _find_arrow_rest_scale(opposite_arrow), _ARROW_RELEASE_DURATION)
+		_show_arrows()
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -572,10 +585,7 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 		_set_hold_fill(0.0)
 	var is_team_chosen: bool = menu_option == Globals.MainMenu.Team
 	menu_option_button.visible = not is_team_chosen
-	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
-	left_arrow.visible = is_selector_chosen
-	right_arrow.visible = is_selector_chosen
-	_rest_arrows()
+	_show_arrows()
 	theme_notice_label.visible = menu_option == Globals.MainMenu.Themes
 	_show_button_caption()
 	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
@@ -594,6 +604,20 @@ func _show_start_notice() -> void:
 	start_notice_label.text = StartScreenManager.start_notice.notice
 	start_notice_url.text = StartScreenManager.start_notice.url
 	start_notice_url.uri = StartScreenManager.start_notice.url
+	_fit_start_notice()
+
+#signal StartNoticeBox.resized => gives the start notice the font size of the link below it, smaller only when its rows would grow taller than allowed
+func _fit_start_notice() -> void:
+	var label_font: Font = start_notice_label.get_theme_font(&"font")
+	var line_spacing: int = start_notice_label.get_theme_constant(&"line_spacing")
+	var font_size: int = start_notice_url.get_theme_font_size(&"font_size")
+
+	while font_size > 1:
+		var notice_height: float = label_font.get_multiline_string_size(start_notice_label.text, HORIZONTAL_ALIGNMENT_CENTER, start_notice_box.size.x, font_size).y
+		var row_count: int = roundi(notice_height / label_font.get_height(font_size))
+		if notice_height + line_spacing * (row_count - 1) <= _START_NOTICE_MAX_HEIGHT: break
+		font_size -= 1
+	start_notice_label.add_theme_font_size_override(&"font_size", font_size)
 
 #shows on ThemeNoticeLabel, in the theme's colour, the title of the theme shown on the themes row, its content in the second row
 func _show_theme_notice() -> void:
@@ -984,6 +1008,45 @@ func _play_jump_sound(is_restarted: bool = true) -> void:
 	_jump_sound_fading_animation.tween_interval(remaining_duration - fade_in - fade_out)
 	_jump_sound_fading_animation.tween_property(jump_sound, "volume_linear", 0.0, fade_out) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+#shows the room of a random theme, never the one shown last, whatever theme is chosen; a missing one leaves the default theme's room
+func _show_random_backdrop() -> void:
+	var backdrop_theme_index: int = _pick_backdrop_theme(_load_backdrop_theme())
+	var backdrop_texture: Texture2D = _rest_backdrop
+
+	if backdrop_theme_index != ThemesManager.DEFAULT_THEME_INDEX:
+		var backdrop_path: String = _THEME_BACKDROP_FORMAT % (backdrop_theme_index + 1)
+		backdrop_texture = load(backdrop_path) as Texture2D if ResourceLoader.exists(backdrop_path, "Texture2D") else null
+		if backdrop_texture == null:
+			push_warning("StartScreen._show_random_backdrop: cannot load %s, default room kept" % backdrop_path)
+			backdrop_texture = _rest_backdrop
+			backdrop_theme_index = ThemesManager.DEFAULT_THEME_INDEX
+	room_backdrop.texture = backdrop_texture
+	_save_backdrop_theme(backdrop_theme_index)
+
+#random theme index other than the last one; any of them when there is no last one, -1
+func _pick_backdrop_theme(last_theme_index: int) -> int:
+	var theme_count: int = Literals.THEME_CAPTIONS.size()
+
+	if last_theme_index < 0: return randi_range(0, theme_count - 1)
+	return (last_theme_index + randi_range(1, theme_count - 1)) % theme_count
+
+#reads the theme whose room was shown last; -1 on the first launch or when the record is not valid
+func _load_backdrop_theme() -> int:
+	var backdrop_record: ConfigFile = ConfigFile.new()
+	if backdrop_record.load(_BACKDROP_RECORD) != OK: return -1
+
+	var last_theme_index: Variant = backdrop_record.get_value("backdrop", "theme_index", -1)
+	if last_theme_index is int and last_theme_index >= 0 and last_theme_index < Literals.THEME_CAPTIONS.size(): return last_theme_index
+	return -1
+
+#writes the theme whose room is shown to the device, so the next start screen shows another one
+func _save_backdrop_theme(theme_index: int) -> void:
+	var backdrop_record: ConfigFile = ConfigFile.new()
+	backdrop_record.set_value("backdrop", "theme_index", theme_index)
+	var save_error: Error = backdrop_record.save(_BACKDROP_RECORD)
+	if save_error != OK:
+		push_warning("StartScreen._save_backdrop_theme: cannot write %s (%s)" % [_BACKDROP_RECORD, error_string(save_error)])
 
 #reads how many games this player started; zero on the first launch
 func _load_game_start_count() -> void:
