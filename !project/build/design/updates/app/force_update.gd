@@ -8,9 +8,7 @@
 class_name ForceUpdateScreen
 extends Control
 
-#design size while the phone is held upright: the portrait panel fits with a margin on each side
-const PORTRAIT_DESIGN_SIZE: Vector2i = Vector2i(1040, 1850)
-#panel width and update button height while the phone is held upright, sized for the broken texts
+#panel width and update button height while the phone is held vertically, sized for the broken texts; the width fits the 1080 viewport height
 const PORTRAIT_PANEL_WIDTH: float = 900.0
 const PORTRAIT_UPDATE_BUTTON_HEIGHT: float = 180.0
 
@@ -20,8 +18,8 @@ const PORTRAIT_UPDATE_BUTTON_HEIGHT: float = 180.0
 @export_multiline var portrait_update_text: String
 
 #private vars
-var _landscape_design_size: Vector2i
-var _landscape_aspect: Window.ContentScaleAspect
+#radians the red hand and the panel are turned to stand upright
+var _upright_angle: float = 0.0
 var _landscape_title_text: String
 var _landscape_message_text: String
 var _landscape_update_text: String
@@ -29,6 +27,7 @@ var _landscape_panel_width: float
 var _landscape_update_button_height: float
 
 #onready vars
+@onready var _launch_image: TextureRect = %LaunchImage
 @onready var _panel: PanelContainer = %Panel
 @onready var _title_label: Label = %TitleLabel
 @onready var _message_label: Label = %MessageLabel
@@ -38,33 +37,34 @@ var _landscape_update_button_height: float
 func _ready() -> void:
 	_update_button.pressed.connect(_on_update_button_pressed)
 
-	if DisplayServer.has_feature(DisplayServer.FEATURE_ORIENTATION):
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
-
-	var window: Window = get_window()
-	_landscape_design_size = window.content_scale_size
-	_landscape_aspect = window.content_scale_aspect
-
 	_landscape_title_text = _title_label.text
 	_landscape_message_text = _message_label.text
 	_landscape_update_text = _update_label.text
 	_landscape_panel_width = _panel.custom_minimum_size.x
 	_landscape_update_button_height = _update_button.custom_minimum_size.y
 
-	window.size_changed.connect(_on_window_size_changed)
-	_on_window_size_changed()
+	_upright_angle = AppManager.read_upright_angle()
+	_turn_upright()
 
-#signal Window.size_changed => switches the design size, texts and panel between portrait and landscape as the phone turns
-func _on_window_size_changed() -> void:
-	var window: Window = get_window()
-	if window.size.x < window.size.y:
+#turns the content as soon as the phone is turned
+func _process(_delta: float) -> void:
+	var upright_angle: float = AppManager.read_upright_angle()
+	if is_equal_approx(upright_angle, _upright_angle):
+		return
+
+	_upright_angle = upright_angle
+	_turn_upright()
+
+#turns the red hand and the panel around the screen centre, with the texts and sizes for a phone held vertically or horizontally
+func _turn_upright() -> void:
+	_launch_image.rotation = _upright_angle
+	_panel.rotation = _upright_angle
+
+	var is_held_vertically: bool = absf(sin(_upright_angle)) > 0.5
+	if is_held_vertically:
 	####if true:
-		window.content_scale_size = PORTRAIT_DESIGN_SIZE
-		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
 		_apply_layout(portrait_title_text, portrait_message_text, portrait_update_text, PORTRAIT_PANEL_WIDTH, PORTRAIT_UPDATE_BUTTON_HEIGHT)
 	else:
-		window.content_scale_size = _landscape_design_size
-		window.content_scale_aspect = _landscape_aspect
 		_apply_layout(_landscape_title_text, _landscape_message_text, _landscape_update_text, _landscape_panel_width, _landscape_update_button_height)
 
 #sets the texts and sizes, then lets the panel grow back around its content from the screen centre

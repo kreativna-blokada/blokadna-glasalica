@@ -1,19 +1,23 @@
 [gd_scene format=3 uid="uid://bvusekekschrb"]
 
-[ext_resource type="Texture2D" uid="uid://wob18fu18wm7" path="res://!project/art/UI/Buttons/input-confirm-default.png" id="1_4h5hc"]
+[ext_resource type="Texture2D" uid="uid://cd8hma1jjyf1e" path="res://!project/art/UI/Buttons/input-confirm-active-press.png" id="1_4h5hc"]
 [ext_resource type="Texture2D" uid="uid://trtlhsve38j3" path="res://!project/art/UI/Buttons/input-confirm-active.png" id="2_ial34"]
-[ext_resource type="Texture2D" uid="uid://djjebkaf6dd7d" path="res://!project/art/UI/Buttons/input-select-default.png" id="3_ial34"]
-[ext_resource type="Texture2D" uid="uid://cw5mu6delmx47" path="res://!project/art/UI/Buttons/input-initiate-default.png" id="4_eaahr"]
+[ext_resource type="Texture2D" uid="uid://7dcy5bs7hioy" path="res://!project/art/UI/Buttons/input-select-active-press.png" id="3_ial34"]
+[ext_resource type="Texture2D" uid="uid://e7l16bqrtvvb" path="res://!project/art/UI/Buttons/input-initiate-active-press.png" id="4_eaahr"]
 [ext_resource type="Texture2D" uid="uid://dd6mrsxeupov" path="res://!project/art/UI/Buttons/input-select-active.png" id="6_eaahr"]
 [ext_resource type="Texture2D" uid="uid://c650drbdu3mdx" path="res://!project/art/UI/Buttons/input-initiate-active.png" id="8_0hb4n"]
 [ext_resource type="Texture2D" uid="uid://cgrjan06rrdsh" path="res://!project/art/UI/Buttons/input-highlight-active.png" id="8_dtdly"]
 [ext_resource type="Texture2D" uid="uid://cbdxc56qr4g0g" path="res://!project/art/UI/Buttons/input-play-active.png" id="9_10x56"]
-[ext_resource type="Texture2D" uid="uid://cdoxjifk8h1e8" path="res://!project/art/UI/Buttons/input-highlight-default.png" id="9_aau3c"]
+[ext_resource type="Texture2D" uid="uid://dadv4ahsupdyq" path="res://!project/art/UI/Buttons/input-highlight-active-press.png" id="9_aau3c"]
 [ext_resource type="Texture2D" uid="uid://c2jnfolhndkyi" path="res://!project/art/UI/Buttons/input-play-inactive.png" id="10_dtdly"]
+[ext_resource type="Texture2D" uid="uid://ykuacmhaevs6" path="res://!project/art/UI/Buttons/input-play-active-press.png" id="11_playp"]
+[ext_resource type="Texture2D" uid="uid://b3wjj6iix6uc" path="res://!project/art/UI/Buttons/input-play-inactive-press.png" id="12_playip"]
 [ext_resource type="Script" uid="uid://dukeudf631kni" path="res://!project/build/design/scenes/overlays/controls.gd" id="11_controls"]
 
 [node name="Controls" type="CanvasLayer" unique_id=1497570896]
 script = ExtResource("11_controls")
+next_disabled_texture = ExtResource("10_dtdly")
+next_disabled_pressed_texture = ExtResource("12_playip")
 
 [node name="Selection" type="Node2D" parent="." unique_id=1948632298]
 
@@ -55,5 +59,5 @@ action = "highlight"
 visible = false
 position = Vector2(266, 913)
 texture_normal = ExtResource("9_10x56")
-texture_pressed = ExtResource("10_dtdly")
+texture_pressed = ExtResource("11_playp")
 action = "next"

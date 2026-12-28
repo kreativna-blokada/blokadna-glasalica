@@ -55,6 +55,8 @@ var _flawless_check_voter: Voter = null
 var _is_voter_flawless: bool = true
 #true on the learning difficulty: dialogues pause the round time, skipping costs none, flawless voters earn more and the challenge music stays off
 var _is_learning: bool = false
+#true when this game shows the intro popup and the button highlights, checked once when the game screen opens
+var _is_intro_game: bool = false
 
 #onready vars
 @onready var stage: Stage = $Stage
@@ -66,6 +68,7 @@ var _is_learning: bool = false
 func _ready() -> void:
 	_game_descriptor = GameManager.get_game_descriptor()
 	_is_learning = not _game_descriptor.is_challenge()
+	_is_intro_game = _is_intro_scheduled()
 	progress_flow.init(stage, _game_descriptor.get_controller_type())
 	progress_flow.stop_button_pressed.connect(_on_stop_button_pressed)
 	stage.dialogue_requested.connect(_open_dialogue)
@@ -80,7 +83,7 @@ func _ready() -> void:
 	dialog_layer.add_child(_round_timer_display)
 	
 	#the intro text opens only on the same games as the start screen's moving finger
-	if _is_intro_scheduled():
+	if _is_intro_game:
 		_show_start_popup()
 	else:
 		_start_round()
@@ -150,11 +153,12 @@ func _on_help_requested() -> void:
 #signal Stage.queue_count_updated => the first voter stopped in the queue, the round timer starts
 func _on_first_voter_queued(_count: int) -> void:
 	_start_round_timer()
-	controls.show_guide_border()
+	if _is_intro_game:
+		controls.show_guide_border()
 
 #signal Stage.room_voter_stopped => the first stop at a guided station pulses Initiate
 func _on_room_voter_stopped(station_number: int) -> void:
-	if not _initiate_guide_stations.has(station_number): return
+	if not _is_intro_game or not _initiate_guide_stations.has(station_number): return
 
 	_initiate_guide_stations.erase(station_number)
 	controls.show_initiate_guide_border()
@@ -230,6 +234,8 @@ func _on_round_timer_timeout() -> void:
 	
 
 func _show_game_summary() -> void:
+	#the timer draws above everything, it would cover the summary
+	_round_timer_display.hide()
 	var summary_instance: GameSummary = GAME_SUMMARY_SCENE.instantiate()
 	dialog_layer.add_child(summary_instance)
 	summary_instance.set_choices(_game_descriptor.get_choice_history())
@@ -243,6 +249,12 @@ func _on_game_close_requested() -> void:
 # called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	_update_round_music()
+	_update_timer_paleness()
+
+#turns the round timer pale while a voter walks behind it, never while a dialogue is open
+func _update_timer_paleness() -> void:
+	var is_voter_behind: bool = _dialog_controller == null and stage.is_voter_in_screen_area(_round_timer_display.get_plate_rect())
+	_round_timer_display.set_voter_behind(is_voter_behind)
 
 #switches the music while the round runs: challenge for its last seconds and while a timed dialogue is open, the round music otherwise and always on the learning difficulty
 func _update_round_music() -> void:

@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://pcilj6pcgqi8" path="res://!project/art/UI/Buttons/stop-box.png" id="8_bfny7"]
 [ext_resource type="Texture2D" uid="uid://buvdxuyq6y88s" path="res://!project/art/UI/Buttons/input-wrong-active.png" id="9_close_a"]
 [ext_resource type="Texture2D" uid="uid://drvshxrdvhmnu" path="res://!project/art/UI/Buttons/stop-lamp-disabled.png" id="9_lampd"]
-[ext_resource type="Texture2D" uid="uid://nhfp3g4hnx61" path="res://!project/art/UI/Buttons/input-wrong-default.png" id="10_close_d"]
+[ext_resource type="Texture2D" uid="uid://bmg2lgewoi63m" path="res://!project/art/UI/Buttons/input-wrong-active-press.png" id="10_close_d"]
 [ext_resource type="Texture2D" uid="uid://c82anim1ppixb" path="res://!project/art/UI/Buttons/stop-id-disabled.png" id="10_idd"]
 [ext_resource type="Texture2D" uid="uid://dd050ge676m1n" path="res://!project/art/UI/Buttons/stop-list-disabled.png" id="11_listd"]
 [ext_resource type="Texture2D" uid="uid://bp2y27uofaib4" path="res://!project/art/UI/Buttons/stop-spray-disabled.png" id="12_sprayd"]

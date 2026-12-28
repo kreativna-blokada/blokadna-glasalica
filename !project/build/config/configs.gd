@@ -53,7 +53,7 @@ var Shake: Dictionary[String, Variant] = {
 }
 
 var HandHint: Dictionary[String, Variant] = {
-	#game starts (1 = the first game) on which the pointing hand and the intro popup show, then every last number of games (10, 15, 20...)
+	#game starts (1 = the first game) on which the pointing hand, the intro popup and the red highlight around Select and Initiate show, then every last number of games (10, 15, 20...)
 	"play_numbers": [1, 2, 3, 4, 5],
 	#game starts on which the matrix rain plays, then every last number of games (4, 6, 8...)
 	"matrix_play_numbers": [1, 2],
@@ -284,6 +284,14 @@ var ForceUpdate: Dictionary[String, Variant] = {
 	"request_timeout": 10.0,
 	#s the start screen stays covered by the launch screen while waiting for the minimum version; later answers still replace it
 	"launch_screen_wait": 1.0,
+	#s the launch screen stays plain white while waiting for the motion sensor; past it the red hand shows in landscape
+	"launch_hand_wait": 0.3,
+	#s the red hand stays visible at least, even when the minimum version answers sooner
+	"launch_hand_duration": 0.7,
+	#m/s² of gravity along the screen needed to tell how the phone is held; below it the phone lies flat
+	"upright_gravity": 4.0,
+	#degrees the phone turns away from the current upright direction before the content turns too; above 45, so it does not jitter between two directions
+	"upright_turn_angle": 60.0,
 	#store page the update button opens on Android
 	"android_store_url": "https://play.google.com/store/apps/details?id=org.itblokada.glasalica",
 	#store page the update button opens on iOS

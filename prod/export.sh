@@ -32,7 +32,8 @@ run() {  # run <mode> <preset> <output>
   local log; log=$($GODOT --headless --export-$1 "$2" "$3" 2>&1) || true
   # "Unrecognized UID" is a benign race between the export and the editor's
   # filesystem scan started by --import; the export itself still succeeds.
-  local errs; errs=$(echo "$log" | grep -iE '^ERROR' | grep -v 'Unrecognized UID') || true
+  # "EditorSettings not instantiated yet" is printed for shutdown_adb_on_exit, also harmless.
+  local errs; errs=$(echo "$log" | grep -iE '^ERROR' | grep -vE 'Unrecognized UID|EditorSettings not instantiated yet') || true
   if [[ -n "$errs" || ! -e "$3" ]]; then echo "$log" | grep -iE 'error|fail'; echo "FAILED: $2"; exit 1; fi
   ls -lhd "$3"
 }
