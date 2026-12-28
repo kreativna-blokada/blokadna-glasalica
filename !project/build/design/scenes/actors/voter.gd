@@ -85,6 +85,10 @@ func get_dialog_id(stop_name: String) -> String:
 func get_personality() -> String:
 	return _descriptor.get_personality()
 	
+#returns the screen area the voter's body covers
+func get_screen_rect() -> Rect2:
+	return character_texture.get_global_transform_with_canvas() * character_texture.get_rect()
+
 #handle interaction with voters
 func handle_input() -> void:
 	super.handle_input()
