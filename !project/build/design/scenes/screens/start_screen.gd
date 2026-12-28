@@ -60,6 +60,8 @@ const _ARROW_PRESS_DURATION: float = 0.05
 const _ARROW_RELEASE_DURATION: float = 0.15
 #tallest StartNoticeLabel that still leaves InfoLabel above it uncovered
 const _START_NOTICE_MAX_HEIGHT: float = 96.0
+#StartNoticeLabel font size for a longer text, one too tall at the font size of the link below it
+const _START_NOTICE_LONG_TEXT_FONT_SIZE: int = 30
 #room backdrop of each theme but the default one, filled with the theme number; the default theme's room is the scene's own room_backdrop.png
 const _THEME_BACKDROP_FORMAT: String = "res://!project/art/UI/StartScreen/room_backdrop_theme_%d.png"
 #device file holding the theme whose room was shown last
@@ -606,17 +608,17 @@ func _show_start_notice() -> void:
 	start_notice_url.uri = StartScreenManager.start_notice.url
 	_fit_start_notice()
 
-#signal StartNoticeBox.resized => gives the start notice the font size of the link below it, smaller only when its rows would grow taller than allowed
+#signal StartNoticeBox.resized => gives the start notice the font size of the link below it, the long text one when its rows would grow taller than allowed
 func _fit_start_notice() -> void:
 	var label_font: Font = start_notice_label.get_theme_font(&"font")
 	var line_spacing: int = start_notice_label.get_theme_constant(&"line_spacing")
 	var font_size: int = start_notice_url.get_theme_font_size(&"font_size")
 
-	while font_size > 1:
-		var notice_height: float = label_font.get_multiline_string_size(start_notice_label.text, HORIZONTAL_ALIGNMENT_CENTER, start_notice_box.size.x, font_size).y
-		var row_count: int = roundi(notice_height / label_font.get_height(font_size))
-		if notice_height + line_spacing * (row_count - 1) <= _START_NOTICE_MAX_HEIGHT: break
-		font_size -= 1
+	var notice_height: float = label_font.get_multiline_string_size(start_notice_label.text, HORIZONTAL_ALIGNMENT_CENTER, start_notice_box.size.x, font_size).y
+	var row_count: int = roundi(notice_height / label_font.get_height(font_size))
+	if notice_height + line_spacing * (row_count - 1) > _START_NOTICE_MAX_HEIGHT:
+		font_size = _START_NOTICE_LONG_TEXT_FONT_SIZE
+
 	start_notice_label.add_theme_font_size_override(&"font_size", font_size)
 
 #shows on ThemeNoticeLabel, in the theme's colour, the title of the theme shown on the themes row, its content in the second row
