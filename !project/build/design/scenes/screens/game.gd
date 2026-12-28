@@ -230,6 +230,8 @@ func _on_round_timer_timeout() -> void:
 	
 
 func _show_game_summary() -> void:
+	#the timer draws above everything, it would cover the summary
+	_round_timer_display.hide()
 	var summary_instance: GameSummary = GAME_SUMMARY_SCENE.instantiate()
 	dialog_layer.add_child(summary_instance)
 	summary_instance.set_choices(_game_descriptor.get_choice_history())
@@ -243,6 +245,12 @@ func _on_game_close_requested() -> void:
 # called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	_update_round_music()
+	_update_timer_paleness()
+
+#turns the round timer pale while a voter walks behind it, never while a dialogue is open
+func _update_timer_paleness() -> void:
+	var is_voter_behind: bool = _dialog_controller == null and stage.is_voter_in_screen_area(_round_timer_display.get_plate_rect())
+	_round_timer_display.set_voter_behind(is_voter_behind)
 
 #switches the music while the round runs: challenge for its last seconds and while a timed dialogue is open, the round music otherwise and always on the learning difficulty
 func _update_round_music() -> void:

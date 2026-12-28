@@ -227,6 +227,12 @@ func _has_incoming_voter() -> bool:
 		func(voter): return voter is Voter and voter.voting_course_pointer <= 1
 	)
 
+#reports whether any voter's body is within the given screen area
+func is_voter_in_screen_area(screen_area: Rect2) -> bool:
+	return voters_factory.get_children().any(
+		func(voter): return voter is Voter and voter.get_screen_rect().intersects(screen_area)
+	)
+
 #counts the stations the voter has reached, its current one included
 func _get_station_number(voter: Voter) -> int:
 	var reached_course: Array = voter.voting_course.slice(0, voter.voting_course_pointer + 1)
