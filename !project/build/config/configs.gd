@@ -53,7 +53,7 @@ var Shake: Dictionary[String, Variant] = {
 }
 
 var HandHint: Dictionary[String, Variant] = {
-	#game starts (1 = the first game) on which the pointing hand and the intro popup show, then every last number of games (10, 15, 20...)
+	#game starts (1 = the first game) on which the pointing hand, the intro popup and the red highlight around Select and Initiate show, then every last number of games (10, 15, 20...)
 	"play_numbers": [1, 2, 3, 4, 5],
 	#game starts on which the matrix rain plays, then every last number of games (4, 6, 8...)
 	"matrix_play_numbers": [1, 2],
