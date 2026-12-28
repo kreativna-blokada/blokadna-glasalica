@@ -117,12 +117,14 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="LaunchImage" type="TextureRect" parent="." unique_id=1468203957]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
 mouse_filter = 2
 texture = ExtResource("6_launch_screen")
 expand_mode = 1
@@ -141,6 +143,7 @@ offset_left = -645.0
 offset_right = 645.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
 theme_override_styles/panel = SubResource("StyleBox_panel")
 
 [node name="Layout" type="VBoxContainer" parent="Panel" unique_id=260172395]
