@@ -54,12 +54,12 @@ const _NAME_GLITCH_STEP: float = 0.05
 const _NAME_GLITCH_STEPS: int = 7
 #share of its size an arrow shrinks to while held
 const _ARROW_PRESS_SCALE: float = 0.8
-#share of its size an untouched arrow keeps on the first or last theme
-const _ARROW_EDGE_SCALE: float = 0.85
 #seconds an arrow takes to go inwards when pressed
 const _ARROW_PRESS_DURATION: float = 0.05
 #seconds an arrow takes to go back outwards when let go
 const _ARROW_RELEASE_DURATION: float = 0.15
+#tallest StartNoticeLabel that still leaves InfoLabel above it uncovered
+const _START_NOTICE_MAX_HEIGHT: float = 96.0
 
 #exported vars
 @export_group("Main Menu")
@@ -219,6 +219,7 @@ func _ready() -> void:
 	Signals.throne_dismissed.connect(_on_throne_dismissed)
 	Signals.start_notice_changed.connect(_show_start_notice)
 	Signals.start_notice_changed.connect(_show_theme_notice)
+	start_notice_box.resized.connect(_fit_start_notice)
 	art_update_button.visibility_changed.connect(_switch_art_update_view)
 	art_update_button.visibility_changed.connect(_switch_art_update_label)
 	art_update_button.pressed.connect(_switch_art_update_label)
@@ -486,17 +487,17 @@ func _hide_player_id() -> void:
 	id_label.text = Literals.ID_WORD
 	id_label.visible_characters = -1
 
-#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to its rest size once the finger lifts
+#signal LeftArrow.gui_input, RightArrow.gui_input => the arrow goes inwards while touched and back to full size once the finger lifts
 func _on_arrow_touched(event: InputEvent, arrow: Control) -> void:
 	var touch_event: InputEventScreenTouch = event as InputEventScreenTouch
 	if not touch_event: return
 
 	if touch_event.pressed:
 		_scale_arrow(arrow, _ARROW_PRESS_SCALE, _ARROW_PRESS_DURATION)
-	else:
+	elif arrow.visible:
 		#starts fully inwards, so even the quickest tap is seen
 		arrow.scale = Vector2.ONE * _ARROW_PRESS_SCALE
-		_scale_arrow(arrow, _find_arrow_rest_scale(arrow), _ARROW_RELEASE_DURATION)
+		_scale_arrow(arrow, 1.0, _ARROW_RELEASE_DURATION)
 
 #moves the arrow inwards or outwards around its middle, replacing its movement still under way
 func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
@@ -507,18 +508,18 @@ func _scale_arrow(arrow: Control, target_scale: float, duration: float) -> void:
 	_arrow_press_animations[arrow].tween_property(arrow, "scale", Vector2.ONE * target_scale, duration) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-#size of an arrow nobody touches; on the themes row the left one stays inwards on the first theme and the right one on the last
-func _find_arrow_rest_scale(arrow: Control) -> float:
-	var edge_theme_index: int = 0 if arrow == left_arrow else Literals.THEME_CAPTIONS.size() - 1
-	var is_edge_reached: bool = _menu_choice == Globals.MainMenu.Themes and _theme_index == edge_theme_index
-	return _ARROW_EDGE_SCALE if is_edge_reached else 1.0
+#shows both arrows on the difficulty row, on the themes row only those that lead to a further theme, none on the other rows
+func _show_arrows() -> void:
+	var is_difficulty_chosen: bool = _menu_choice == Globals.MainMenu.Difficulty
+	var is_theme_chosen: bool = _menu_choice == Globals.MainMenu.Themes
+	left_arrow.visible = is_difficulty_chosen or (is_theme_chosen and _theme_index > 0)
+	right_arrow.visible = is_difficulty_chosen or (is_theme_chosen and _theme_index < Literals.THEME_CAPTIONS.size() - 1)
 
-#puts both arrows to their rest size at once, a finger still on a hidden arrow never lets it go
-func _rest_arrows() -> void:
+	#an arrow hidden under the finger is put back to full size at once, so it returns at full size
 	for arrow: Control in [left_arrow, right_arrow]:
+		if arrow.visible: continue
 		if _arrow_press_animations.has(arrow): _arrow_press_animations[arrow].kill()
-		arrow.pivot_offset = arrow.size / 2.0
-		arrow.scale = Vector2.ONE * _find_arrow_rest_scale(arrow)
+		arrow.scale = Vector2.ONE
 
 #signal LeftArrow.gui_input, RightArrow.gui_input => switches the difficulty, or steps the theme back or forward, stopping at the first and last, on the ticked row and shows it on the MenuOptionButton; touch only, mouse clicks arrive as emulated touch; taps right after a switch are ignored
 func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
@@ -534,9 +535,7 @@ func _on_arrow_input(event: InputEvent, theme_step: int) -> void:
 	if _menu_choice == Globals.MainMenu.Themes:
 		_theme_index = clampi(_theme_index + theme_step, 0, Literals.THEME_CAPTIONS.size() - 1)
 		_show_theme_notice()
-		#stepping away from the first or last theme lets the opposite arrow back outwards
-		var opposite_arrow: Control = left_arrow if theme_step > 0 else right_arrow
-		_scale_arrow(opposite_arrow, _find_arrow_rest_scale(opposite_arrow), _ARROW_RELEASE_DURATION)
+		_show_arrows()
 	else:
 		difficulty_type = GameDescriptor.Difficulty.NORMAL if difficulty_type == GameDescriptor.Difficulty.EASY else GameDescriptor.Difficulty.EASY
 	_show_button_caption()
@@ -572,10 +571,7 @@ func _on_menu_option_selected(menu_option: Globals.MainMenu) -> void:
 		_set_hold_fill(0.0)
 	var is_team_chosen: bool = menu_option == Globals.MainMenu.Team
 	menu_option_button.visible = not is_team_chosen
-	var is_selector_chosen: bool = menu_option in [Globals.MainMenu.Difficulty, Globals.MainMenu.Themes]
-	left_arrow.visible = is_selector_chosen
-	right_arrow.visible = is_selector_chosen
-	_rest_arrows()
+	_show_arrows()
 	theme_notice_label.visible = menu_option == Globals.MainMenu.Themes
 	_show_button_caption()
 	#the throne stays until the team row is left, the team, slogan and start notice letters come back after it
@@ -594,6 +590,20 @@ func _show_start_notice() -> void:
 	start_notice_label.text = StartScreenManager.start_notice.notice
 	start_notice_url.text = StartScreenManager.start_notice.url
 	start_notice_url.uri = StartScreenManager.start_notice.url
+	_fit_start_notice()
+
+#signal StartNoticeBox.resized => gives the start notice the font size of the link below it, smaller only when its rows would grow taller than allowed
+func _fit_start_notice() -> void:
+	var label_font: Font = start_notice_label.get_theme_font(&"font")
+	var line_spacing: int = start_notice_label.get_theme_constant(&"line_spacing")
+	var font_size: int = start_notice_url.get_theme_font_size(&"font_size")
+
+	while font_size > 1:
+		var notice_height: float = label_font.get_multiline_string_size(start_notice_label.text, HORIZONTAL_ALIGNMENT_CENTER, start_notice_box.size.x, font_size).y
+		var row_count: int = roundi(notice_height / label_font.get_height(font_size))
+		if notice_height + line_spacing * (row_count - 1) <= _START_NOTICE_MAX_HEIGHT: break
+		font_size -= 1
+	start_notice_label.add_theme_font_size_override(&"font_size", font_size)
 
 #shows on ThemeNoticeLabel, in the theme's colour, the title of the theme shown on the themes row, its content in the second row
 func _show_theme_notice() -> void:
